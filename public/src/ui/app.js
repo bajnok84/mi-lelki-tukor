@@ -1067,6 +1067,13 @@ function bindEvents() {
     }
   });
 
+  globalThis.addEventListener('hashchange', () => {
+    if (applySetupFragmentIfPresent()) {
+      renderTexts();
+      refreshAiStatus();
+    }
+  });
+
   globalThis.addEventListener('online', refreshAiStatus);
   globalThis.addEventListener('offline', refreshAiStatus);
 }

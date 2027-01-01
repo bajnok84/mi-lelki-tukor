@@ -349,7 +349,7 @@ export function mountHelperRitual({
         ${isOff ? '' : `
           <div class="helper-ring-wrap">
             <svg class="helper-ring-svg" viewBox="0 0 132 132" width="132" height="132" aria-hidden="true">
-              <circle cx="66" cy="66" r="${radius}" fill="none" stroke="var(--bg-elevated)" stroke-width="8" />
+              <circle cx="66" cy="66" r="${radius}" fill="none" stroke="var(--border-subtle)" stroke-width="8" />
               <circle class="helper-ring-progress" cx="66" cy="66" r="${radius}" fill="none"
                 stroke="${isKimondas ? 'var(--accent-warm)' : 'var(--accent-calm)'}"
                 stroke-width="8" stroke-linecap="round"
