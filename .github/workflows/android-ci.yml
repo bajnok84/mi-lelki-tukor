@@ -45,7 +45,8 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        shell: bash
+        run: echo "SIKERES: Előre telepített Android SDK ($ANDROID_HOME)"
       - name: Set up Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
