@@ -1,0 +1,45 @@
+name: MI - a lelki tükör v3.0 CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-and-security-gate:
+    name: Füstteszt és P0 Biztonsági Kapu
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail-Closed KAIP_KILL_SWITCH őr
+        shell: bash
+        env:
+          KILL_VAR: ${{ vars.KAIP_KILL_SWITCH }}
+          KILL_SECRET: ${{ secrets.KAIP_KILL_SWITCH }}
+        run: |
+          set -euo pipefail
+          for val in "${KILL_VAR:-}" "${KILL_SECRET:-}"; do
+            upper="$(printf '%s' "$val" | tr '[:lower:]' '[:upper:]' | xargs)"
+            if [[ "$upper" == "ON" || "$upper" == "TRUE" || "$upper" == "1" ]]; then
+              echo "BLOKKOLVA: KAIP_KILL_SWITCH aktív ($upper) — a futás azonnal megszakad."
+              exit 1
+            fi
+          done
+          echo "SIKERES: KAIP_KILL_SWITCH inaktív."
+
+      - name: Kódbázis letöltése (SHA-pin)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Node.js 24 környezet beállítása (SHA-pin)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+
+      - name: Füst-, RT-20 és P0-kapu tesztek futtatása
+        run: node tests/smoke.mjs

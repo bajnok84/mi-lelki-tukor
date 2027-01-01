@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem('mi_color_scheme') ?? 'light dark';
+      if (savedScheme === 'light' || savedScheme === 'dark' || savedScheme === 'light dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+    try {
+      var savedTpl = localStorage.getItem('mi_template_v3');
+      if (savedTpl === 'editorial' || savedTpl === 'playful' || savedTpl === 'bento' || savedTpl === 'zen') {
+        document.documentElement.setAttribute('data-template', savedTpl);
+      } else {
+        document.documentElement.setAttribute('data-template', 'editorial');
+      }
+    } catch (_) {}
+    try {
+      if (location.hash && location.hash.indexOf('#setup=') === 0) {
+        sessionStorage.setItem('mi_pending_setup_hash', location.hash);
+        if (history && typeof history.replaceState === 'function') {
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+      }
+    } catch (_) {}
+  </script>
+  <title>MI - a lelki tükör</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232C2621'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='26' font-weight='600' fill='%23F7F3EC'%3EMI%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./src/ui/styles.css">
+</head>
+<body>
+  <div id="file-protocol-banner" class="notice-banner notice-warning" hidden>
+    <p id="file-protocol-text">Helyi file:// megnyitás észlelve. A PWA gyorsítótár és a háttérszinkron teljes működéséhez indítsd webszerverről vagy HTTPS címről.</p>
+  </div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <span class="brand-monogram" aria-hidden="true">MI</span>
+        <div class="brand-block">
+          <h1 class="brand-title" id="brand-title">MI - a lelki tükör</h1>
+          <p class="ai-status-line">
+            <span class="ai-status-dot" aria-hidden="true"></span>
+            <span id="ai-status-pill" aria-live="polite">Helyi tükör-motor aktív (offline is működik)</span>
+          </p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="chip-btn chip-profile" id="profile-switch-btn" aria-label="Aktív partner profil váltása">Partner A</button>
+        <button type="button" class="chip-btn" id="vault-lock-btn" aria-label="Trezor állapota">Trezor</button>
+        <button type="button" class="icon-btn" id="skin-cycle-btn" aria-label="Modern skin sablon váltása">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2"></rect>
+            <rect x="13" y="3" width="8" height="5" rx="2"></rect>
+            <rect x="13" y="10" width="8" height="11" rx="2"></rect>
+            <rect x="3" y="13" width="8" height="8" rx="2"></rect>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Világos vagy sötét téma váltása">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="app-main">
+    <section id="view-rooms" class="view-section" data-view="rooms">
+      <div id="rooms-overview">
+        <article id="home-hero-card" class="home-hero-card"></article>
+        <div class="section-head">
+          <h2 id="rooms-heading">Önismereti szobák</h2>
+          <p id="rooms-lead" class="section-lead">Válassz egy nyugodt teret a mai beszélgetéshez vagy csendes végiggondoláshoz.</p>
+        </div>
+        <div id="rooms-list" class="editorial-list"></div>
+      </div>
+
+      <div id="room-session" hidden>
+        <div class="session-topbar">
+          <button type="button" class="btn btn-ghost" id="session-back-btn">Vissza a szobákhoz</button>
+          <span class="session-progress" id="session-progress-label">1 / 4</span>
+        </div>
+
+        <h2 id="session-room-title" class="session-title"></h2>
+        <div id="helper-ritual-host"></div>
+
+        <div class="surface-block mood-block" id="mood-before-block">
+          <label for="mood-before-range" id="mood-before-label">Érzelmi hőmérő most (1–10)</label>
+          <div class="range-row">
+            <input id="mood-before-range" type="range" min="1" max="10" value="5">
+            <output id="mood-before-value" for="mood-before-range">5</output>
+          </div>
+        </div>
+
+        <article class="surface-block step-block" id="session-step-card">
+          <p class="step-prompt" id="step-prompt-text"></p>
+          <label for="step-answer-input" class="visually-hidden" id="step-answer-label">Válaszod</label>
+          <textarea id="step-answer-input" rows="5" placeholder="Írd ide nyugodtan a gondolataidat..."></textarea>
+          <div class="step-tools">
+            <button type="button" class="btn btn-secondary" id="dictate-btn">Diktálás</button>
+            <button type="button" class="btn btn-ghost" id="gentle-followup-btn">Gyengéd visszakérdezés</button>
+          </div>
+          <p class="gentle-followup-box" id="gentle-followup-text" hidden></p>
+          <div class="step-nav">
+            <button type="button" class="btn btn-ghost" id="step-prev-btn">Előző lépés</button>
+            <button type="button" class="btn btn-primary" id="step-next-btn">Következő lépés</button>
+          </div>
+        </article>
+
+        <article class="surface-block summary-block" id="session-summary-card" hidden>
+          <h3 id="summary-heading">Tükör-összegzés</h3>
+          <div class="mood-block">
+            <label for="mood-after-range" id="mood-after-label">Érzelmi hőmérő a végén (1–10)</label>
+            <div class="range-row">
+              <input id="mood-after-range" type="range" min="1" max="10" value="6">
+              <output id="mood-after-value" for="mood-after-range">6</output>
+            </div>
+          </div>
+          <div id="pattern-map-host" class="svg-host"></div>
+          <div id="ai-mirror-output" class="mirror-output"></div>
+          <p class="ai-disclosure-note" id="ai-response-disclosure"></p>
+          <div class="summary-actions">
+            <button type="button" class="btn btn-primary" id="save-session-btn">Mentés a Trezorba</button>
+            <button type="button" class="btn btn-secondary" id="new-session-btn">Új ülés indítása</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-play" class="view-section" data-view="play" hidden>
+      <div class="section-head">
+        <h2 id="play-heading">Játékos Önfejlesztés</h2>
+        <p id="play-lead" class="section-lead">Kvízek, pontgyűjtő célok, közös páros társasjáték és gyakorlati önismereti tudástár mindkettőtöknek.</p>
+      </div>
+
+      <article class="surface-block play-xp-card" id="play-xp-summary"></article>
+
+      <div id="play-subtabs" class="play-subtabs" role="tablist" aria-label="Játékos alfülek"></div>
+
+      <div id="play-content-host"></div>
+
+      <article class="surface-block">
+        <h3 id="play-template-heading">Elrendezés és modern skin (4 sablon)</h3>
+        <div id="play-template-picker" class="template-picker-grid"></div>
+      </article>
+    </section>
+
+    <section id="view-bridge" class="view-section" data-view="bridge" hidden>
+      <div class="section-head">
+        <h2 id="bridge-heading">Páros Híd</h2>
+        <p id="bridge-lead" class="section-lead">Két telefonról küldött őszinte nézőpont, amelyből közös, nyers válaszoktól mentes levél születik.</p>
+      </div>
+
+      <article class="surface-block">
+        <p class="bridge-active-profile" id="bridge-profile-info"></p>
+        <div id="bridge-questions-host" class="bridge-questions"></div>
+        <div class="bridge-actions">
+          <button type="button" class="btn btn-primary" id="bridge-submit-btn">Válaszok beküldése a Hídba</button>
+          <button type="button" class="btn btn-secondary" id="bridge-refresh-btn">Híd frissítése</button>
+        </div>
+        <p id="bridge-status-msg" class="status-feedback" aria-live="polite"></p>
+      </article>
+
+      <div id="bridge-results-host" class="editorial-list"></div>
+    </section>
+
+    <section id="view-radar" class="view-section" data-view="radar" hidden>
+      <div class="section-head">
+        <h2 id="radar-heading">Minta-radar</h2>
+        <p id="radar-lead" class="section-lead">Az érzelmi hőmérő elmozdulásai és a Trezorban őrzött ülések.</p>
+      </div>
+
+      <article class="surface-block">
+        <div id="mood-trend-host" class="svg-host"></div>
+        <p id="mood-point-detail" class="status-feedback" aria-live="polite"></p>
+      </article>
+
+      <article class="surface-block">
+        <h3 id="export-heading">Mentés és átvitel</h3>
+        <div class="export-actions">
+          <button type="button" class="btn btn-secondary" id="export-txt-btn">Exportálás TXT</button>
+          <button type="button" class="btn btn-secondary" id="export-md-btn">Exportálás MD</button>
+          <button type="button" class="btn btn-secondary" id="export-json-btn">Exportálás JSON</button>
+          <label class="btn btn-ghost file-import-label" for="import-json-input" id="import-json-label">JSON importálása</label>
+          <input id="import-json-input" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div class="vault-sync-actions">
+          <button type="button" class="btn btn-ghost" id="vault-pull-btn">Szinkron letöltése</button>
+          <button type="button" class="btn btn-ghost" id="vault-push-btn">Szinkron feltöltése</button>
+        </div>
+        <p id="radar-status-msg" class="status-feedback" aria-live="polite"></p>
+      </article>
+
+      <div id="saved-sessions-host" class="editorial-list"></div>
+    </section>
+
+    <section id="view-settings" class="view-section" data-view="settings" hidden>
+      <div class="section-head">
+        <h2 id="settings-heading">Beállítások és kapcsolat</h2>
+        <p id="settings-lead" class="section-lead">Minden személyes név és kulcs csak ezen az eszközön marad, a szobakód pedig a két telefon közötti hidat védi.</p>
+      </div>
+
+      <form id="settings-form" class="surface-block settings-form" novalidate>
+        <div class="field-group">
+          <label for="setting-url" id="label-setting-url">Web App URL</label>
+          <input id="setting-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+
+        <div class="field-group">
+          <label for="setting-secret" id="label-setting-secret">Szobakód</label>
+          <input id="setting-secret" type="password" autocomplete="off" placeholder="Közös titkos szobakód">
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="setting-name-a" id="label-setting-name-a">Partner A helyi neve</label>
+            <input id="setting-name-a" type="text" autocomplete="off" placeholder="Partner A">
+          </div>
+          <div class="field-group">
+            <label for="setting-name-b" id="label-setting-name-b">Partner B helyi neve</label>
+            <input id="setting-name-b" type="text" autocomplete="off" placeholder="Partner B">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="setting-helper-a" id="label-setting-helper-a">Partner A 30 mp segítő mód</label>
+            <select id="setting-helper-a">
+              <option value="lelassulas">Lassíts le</option>
+              <option value="kimondas">Mondd ki most</option>
+              <option value="ki">Ki</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="setting-helper-b" id="label-setting-helper-b">Partner B 30 mp segítő mód</label>
+            <select id="setting-helper-b">
+              <option value="lelassulas">Lassíts le</option>
+              <option value="kimondas">Mondd ki most</option>
+              <option value="ki">Ki</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="setting-lang" id="label-setting-lang">Nyelv</label>
+            <select id="setting-lang">
+              <option value="hu">Magyar (HU)</option>
+              <option value="en">English (EN)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="setting-lock-mode" id="label-setting-lock-mode">Trezor-zár ideje</label>
+            <select id="setting-lock-mode">
+              <option value="immediate">Azonnal háttérbe váltáskor</option>
+              <option value="2m">2 perc</option>
+              <option value="5m">5 perc</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="setting-theme" id="label-setting-theme">Megjelenés</label>
+          <select id="setting-theme">
+            <option value="light dark">Rendszer alapértelmezés</option>
+            <option value="light">Nappali Pergamen</option>
+            <option value="dark">Esti Gyertyafény</option>
+          </select>
+        </div>
+
+        <div class="settings-actions">
+          <button type="submit" class="btn btn-primary" id="save-settings-btn">Kapcsolat mentése</button>
+          <button type="button" class="btn btn-secondary" id="test-connection-btn">Kapcsolat próbája</button>
+          <button type="button" class="btn btn-ghost" id="copy-invite-btn">Meghívó link másolása</button>
+        </div>
+        <p id="settings-status-msg" class="status-feedback" aria-live="polite"></p>
+      </form>
+
+      <article class="surface-block">
+        <h3 id="settings-template-heading">Elrendezés és modern skin (4 sablon)</h3>
+        <p class="section-lead" id="settings-template-desc">Válassz a négy teljesen eltérő felületi stílus és elrendezés közül egyetlen érintéssel.</p>
+        <div id="settings-template-picker" class="template-picker-grid"></div>
+      </article>
+
+      <article class="surface-block">
+        <h3 id="vault-settings-heading">PIN-trezor és biztonság</h3>
+        <p class="section-lead" id="vault-settings-desc">A mentett ülések az aktív partner 4 jegyű PIN-kódjával titkosítva tárolódnak.</p>
+        <div class="settings-actions">
+          <button type="button" class="btn btn-secondary" id="open-pin-dialog-btn">PIN megadása vagy cseréje</button>
+          <button type="button" class="btn btn-ghost" id="open-reset-dialog-btn">PIN visszaállítása</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="app-footer" id="legal-footer">
+    <p id="footer-eu-ai-act">EU AI Act 50. cikk szerinti tájékoztatás: a megjelenő tükrözéseket mesterséges intelligencia vagy helyi szabályalapú tükör-motor állítja össze.</p>
+    <p id="footer-non-medical">Ez az alkalmazás nem orvosi, nem pszichológiai és nem terápiás eszköz; krízishelyzetben kérj szakszerű segítséget.</p>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="Fő navigáció">
+    <button type="button" class="nav-item is-active" data-nav="rooms" id="nav-rooms">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3L4 9v11a1 1 0 0 0 1 1h5v-6h4v6h5a1 1 0 0 0 1-1V9z"></path>
+      </svg>
+      <span class="nav-label" id="nav-rooms-label">Szobák</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="play" id="nav-play">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+      <span class="nav-label" id="nav-play-label">Játék</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="bridge" id="nav-bridge">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 17c0-4.5 3.6-8 8-8s8 3.5 8 8"></path>
+        <path d="M2 17h20M7 13v4M12 9v8M17 13v4"></path>
+      </svg>
+      <span class="nav-label" id="nav-bridge-label">Híd</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="radar" id="nav-radar">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 17l6-6 4 4 8-8"></path>
+        <path d="M16 7h5v5"></path>
+      </svg>
+      <span class="nav-label" id="nav-radar-label">Radar</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="settings" id="nav-settings">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span class="nav-label" id="nav-settings-label">Beáll.</span>
+    </button>
+  </nav>
+
+  <dialog id="vault-pin-dialog" closedby="any" aria-labelledby="vault-dialog-title">
+    <form method="dialog" id="vault-pin-form" class="dialog-form">
+      <div class="dialog-head">
+        <h2 id="vault-dialog-title">PIN-trezor feloldása</h2>
+        <button type="button" class="btn btn-ghost btn-compact" id="vault-dialog-close-btn">Bezárás</button>
+      </div>
+      <p id="vault-dialog-desc" class="dialog-desc">Add meg az aktív partner 4 jegyű PIN-kódját a helyi trezorhoz.</p>
+      <div class="field-group">
+        <label for="vault-pin-input" id="vault-pin-label">4 jegyű PIN-kód</label>
+        <input id="vault-pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+      </div>
+      <p id="vault-pin-error" class="status-feedback status-error" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-primary" id="vault-pin-submit-btn">Trezor feloldása</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pin-reset-dialog" closedby="any" aria-labelledby="reset-dialog-title">
+    <form method="dialog" id="pin-reset-form" class="dialog-form">
+      <div class="dialog-head">
+        <h2 id="reset-dialog-title">PIN-trezor visszaállítása</h2>
+        <button type="button" class="btn btn-ghost btn-compact" id="reset-dialog-close-btn">Bezárás</button>
+      </div>
+      <p id="reset-dialog-desc" class="dialog-desc">A visszaállítás törli az aktív partner helyi titkosított trezorát. A megerősítéshez írd be mindkét mezőbe a TÖRLÉS szót.</p>
+      <div class="field-group">
+        <label for="reset-confirm-a" id="reset-confirm-a-label">Első megerősítés (TÖRLÉS)</label>
+        <input id="reset-confirm-a" type="text" autocomplete="off" required>
+      </div>
+      <div class="field-group">
+        <label for="reset-confirm-b" id="reset-confirm-b-label">Második megerősítés (TÖRLÉS)</label>
+        <input id="reset-confirm-b" type="text" autocomplete="off" required>
+      </div>
+      <p id="reset-pin-error" class="status-feedback status-error" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-primary" id="reset-pin-submit-btn">Visszaállítás végrehajtása</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>
