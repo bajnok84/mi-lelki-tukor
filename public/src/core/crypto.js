@@ -288,6 +288,8 @@ function normalizeHelperMode(value, fallback) {
   return SETUP_HELPER_MODES.has(value) ? value : fallback;
 }
 
+const SETUP_TEMPLATES = new Set(['editorial', 'playful', 'bento', 'zen']);
+
 function normalizeSetupPayload(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   return {
@@ -297,7 +299,8 @@ function normalizeSetupPayload(raw) {
     nameB: typeof src.nameB === 'string' ? src.nameB.trim() : '',
     helperModeA: normalizeHelperMode(src.helperModeA, 'lelassulas'),
     helperModeB: normalizeHelperMode(src.helperModeB, 'kimondas'),
-    lang: SETUP_LANGS.has(src.lang) ? src.lang : 'hu'
+    lang: SETUP_LANGS.has(src.lang) ? src.lang : 'hu',
+    template: SETUP_TEMPLATES.has(src.template) ? src.template : 'editorial'
   };
 }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mi-lelki-tukor-v3.0.1';
+const CACHE_NAME = 'mi-lelki-tukor-v3.2.0';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -6,12 +6,15 @@ const APP_SHELL_ASSETS = [
   './manifest.webmanifest',
   './src/ui/styles.css',
   './src/ui/svgCharts.js',
+  './src/ui/gameBoardSvg.js',
   './src/ui/helperRitual.js',
+  './src/ui/playView.js',
   './src/ui/app.js',
   './src/core/crypto.js',
   './src/core/entitlement.js',
   './src/adapters/backendAdapter.js',
   './src/packs/roomsRegistry.js',
+  './src/packs/gameEngine.js',
   './src/i18n/hu.js',
   './src/i18n/en.js',
   './src/i18n/index.js'

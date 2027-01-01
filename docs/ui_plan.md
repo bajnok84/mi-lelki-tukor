@@ -80,3 +80,12 @@ Egyetlen nyugodt szerkesztőségi oszlop fókuszált napi művelettel, alul hüv
 - Natív `<dialog>` (`showModal()`, Esc/háttér bezárás, fókuszcsapda) a PIN-trezorhoz és a visszaállítási megerősítéshez.
 - `prefers-reduced-motion: reduce` esetén minden gyűrű- és átmenet-animáció nyugodt, statikus állapotra vált, a haptikus `navigator.vibrate` kikapcsol.
 - Látható `:focus-visible` kontúr minden interaktív elemen; minden űrlapmezőhöz társított `<label>`.
+
+---
+
+## 3. Lépcső — 4 Teljesen Eltérő Modern Skin / Elrendezési Sablon & Játékos Önfejlesztés
+- **`data-template="editorial"` (Pergamen Napló):** Alapértelmezett meleg, egyoszlopos könyvlap-elrendezés.
+- **`data-template="playful"` (Játékos Stúdió):** Élénk korall (`#E05A47`) és menta (`#1F8A70`) modern, `22px` lekerekítésű kártyák, kapszula gombok és 2 oszlopos rács (`>= 560px`).
+- **`data-template="bento"` (Bento Műszerfal):** Aszimmetrikus CSS Grid (első kártya teljes szélesség, alatta 2 oszlopos csemperács), kobalt (`#2E5AAC`) és borostyán (`#C7781F`) hangsúlyok, `1.5px` kontúr.
+- **`data-template="zen"` (Minimalista Fókusz):** Skandináv csend, keskeny (`64ch`) levegős olvasóoszlop, finom hajszálvonalak, eukaliptusz/pala paletta.
+- **Játék fül (`view-play`):** Közös páros + egyéni XP-szint sáv (`partner_a` + `partner_b`), 4 önismereti és páros kvíz azonnali visszajelzéssel, „Közös Út” 16 mezős interaktív SVG társasjáték-tábla 2 bábuval és dobókockával, 6 elérendő cél/küldetés, valamint 8 szűrhető, 3 lépéses önismereti tudáskártya.

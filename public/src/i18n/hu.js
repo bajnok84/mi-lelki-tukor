@@ -10,6 +10,7 @@ export const hu = {
 
   nav: {
     rooms: 'Szobák',
+    play: 'Játék',
     bridge: 'Híd',
     radar: 'Radar',
     settings: 'Beállítások'
@@ -295,5 +296,453 @@ export const hu = {
   legal: {
     aiNotice: 'EU AI Act 50. cikk szerinti tájékoztatás: a visszajelzéseket mesterséges intelligencia vagy helyi szabályalapú tükör-motor generálja.',
     nonMedicalNotice: 'Ez az alkalmazás nem orvosi, nem pszichoterápiás és nem krízisintervenciós eszköz. Súlyos lelki krízis esetén fordulj szakemberhez vagy hívd a segélyhívót.'
+  },
+
+  templates: {
+    sectionTitle: 'Elrendezés és modern skin (4 sablon)',
+    sectionDesc: 'Válassz a négy teljesen eltérő felületi stílus és elrendezés közül egyetlen érintéssel.',
+    editorial: {
+      title: 'Pergamen Napló',
+      desc: 'Meleg, egyoszlopos szerkesztőségi önismereti tér'
+    },
+    playful: {
+      title: 'Játékos Stúdió',
+      desc: 'Élénk korall és menta modern kártyás, játékos felület'
+    },
+    bento: {
+      title: 'Bento Műszerfal',
+      desc: 'Aszimmetrikus modern rács és gyors státuszcsempék'
+    },
+    zen: {
+      title: 'Minimalista Fókusz',
+      desc: 'Skandináv csend, levegős elrendezés, nulla vizuális zaj'
+    }
+  },
+
+  play: {
+    heading: 'Játékos Önfejlesztés',
+    lead: 'Kvízek, pontgyűjtő célok, közös páros társasjáték és gyakorlati önismereti tudástár mindkettőtöknek.',
+    tabs: {
+      quizzes: 'Kvízek',
+      board: 'Társasjáték',
+      goals: 'Célok',
+      knowledge: 'Tudástár'
+    },
+    xpBar: {
+      coupleTitle: 'Közös páros szint',
+      activeLabel: 'Aktív profil pontja',
+      partnerLabel: 'Másik partner pontja',
+      nextLevel: 'Következő szintig hátravan',
+      maxLevel: 'Elértétek a legmagasabb közös szintet'
+    },
+    levels: {
+      1: '1. szint — Figyelő',
+      2: '2. szint — Tükörjáró',
+      3: '3. szint — Őszinte Hang',
+      4: '4. szint — Szövetséges',
+      5: '5. szint — Harmónia Mestere'
+    },
+    quizUi: {
+      startBtn: 'Kvíz indítása',
+      replayBtn: 'Újrajátszás',
+      completedBadge: 'Teljesítve',
+      backBtn: 'Vissza a kvízekhez',
+      finishBtn: 'Eredmény megtekintése',
+      rewardLabel: 'Bónusz jutalom',
+      resultTitle: 'Kvíz teljesítve',
+      insightLabel: 'Önismereti visszajelzés'
+    },
+    quizzes: {
+      love_language: {
+        title: 'Szeretetnyelv és kötődés',
+        desc: 'Fedezd fel, melyik gesztus tölt fel téged és a párodat a leginkább a hétköznapokban.',
+        questions: {
+          ll_1: {
+            prompt: 'Egy húzós munkanap után mi adja neked a legnagyobb megkönnyebbülést a párodtól?',
+            options: [
+              'Ha telefon nélkül leül mellém, és 15 percig csak rám figyel.',
+              'Ha levesz rólam egy esti teendőt kérés nélkül.',
+              'Ha megölel és elmondja, mennyire értékeli, amit ma végigcsináltam.'
+            ],
+            insights: [
+              'Erős nálad a minőségi idő igénye: az osztatlan jelenlét adja a biztonságot.',
+              'A szívességek nyelve sokat jelent számodra: a cselekvő gondoskodásból érzed a törődést.',
+              'Az elismerő szavak és a testi közelség együtt gyorsan lecsendesítik benned a stresszt.'
+            ]
+          },
+          ll_2: {
+            prompt: 'Mikor érzed a legtisztábban, hogy fontos vagy a kapcsolatban?',
+            options: [
+              'Amikor spontán érkezik egy kedves üzenet vagy apró meglepetés.',
+              'Amikor közös élményt, sétát vagy programot tervezünk.',
+              'Amikor nehéz pillanatban megfogja a kezem, és mellettem marad.'
+            ],
+            insights: [
+              'A figyelmesség és az apró jelek emlékeztetnek arra, hogy akkor is gondolnak rád, ha külön vagytok.',
+              'A közös élmények építik nálad leginkább a kapcsolódás élményét.',
+              'A fizikai jelenlét és érintés közvetlen nyugtató jelzés az idegrendszerednek.'
+            ]
+          },
+          ll_3: {
+            prompt: 'Ha feszült a légkör köztetek, melyik gesztus nyit meg a leggyorsabban?',
+            options: [
+              'Egy nyugodt mondat arról, hogy miért vagyok fontos neki most is.',
+              'Egy rövid szünet után közös tea vagy séta kettesben.',
+              'Egy hosszú, csendes ölelés magyarázkodás nélkül.'
+            ],
+            insights: [
+              'A szóbeli megerősítés csökkenti benned leghatékonyabban a bizonytalanságot.',
+              'A közös, nyugodt ritmus segít visszatalálni az „egy csapat vagyunk” érzéshez.',
+              'Az érintés szavak nélkül is képes megszakítani a feszült spirált.'
+            ]
+          },
+          ll_4: {
+            prompt: 'Te magad hogyan mutatod ki leggyakrabban a szeretetedet?',
+            options: [
+              'Gyakorlati segítséggel, szervezéssel és gondoskodással.',
+              'Őszinte bókokkal, bátorítással és apró figyelmességekkel.',
+              'Közös programokkal, összebújással és figyelemmel.'
+            ],
+            insights: [
+              'Gyakran úgy adunk szeretetet, ahogy mi magunk is várjuk — érdemes megkérdezni a párod kedvencét is.',
+              'A kimondott elismerés hatalmas érzelmi tartalékot képez a nehezebb napokra.',
+              'A minőségi közös idő az egyik legerősebb kapcsolati védőháló.'
+            ]
+          }
+        }
+      },
+      comm_reflex: {
+        title: 'Kommunikációs reflex',
+        desc: 'Gyakorold játékosan a vádaskodásmentes én-üzeneteket és a nyugodt határhúzást.',
+        questions: {
+          cr_1: {
+            prompt: 'A párod már harmadszor néz a telefonjára beszélgetés közben. Melyik reakció épít hidat?',
+            options: [
+              '„Téged sosem érdekel, amit mondok, mindig csak a telefonodat bámulod.”',
+              '„Fontos nekem ez a beszélgetés, és jól esne, ha most 10 percre félretennénk a telefonokat.”',
+              'Inkább elhallgatok, és egész este nem szólok hozzá.'
+            ],
+            insights: [
+              'A „sosem / mindig” szavak védekezést indítanak el — próbáld jelen idejű kéréssé alakítani.',
+              'Tiszta én-üzenet: megnevezted az igényedet vádaskodás nélkül, így könnyebb hozzá kapcsolódni.',
+              'A csendes visszahúzódás rövid távon véd, de bent halmozza a feszültséget.'
+            ]
+          },
+          cr_2: {
+            prompt: 'Érzed, hogy kezd felszökni benned az indulat egy vita közepén. Mi a legerősebb lépés?',
+            options: [
+              'Gyorsan elmondok mindent hangosabban, amíg friss.',
+              'Ráhagyom az egészet, csak legyen vége, közben forr bennem minden.',
+              '„Most túl feszült vagyok, tartsunk 15 perc szünetet, és utána nyugodtan folytassuk.”'
+            ],
+            insights: [
+              'Magas pulzusnál az agy védekező üzemmódba vált — ilyenkor nehezebb valódi megoldást találni.',
+              'A látszólagos béke mögött elnyomott érzés később erősebben térhet vissza.',
+              'Az időkeretes szünet a leghatékonyabb konfliktus-fék: biztonságot ad, hogy visszatérsz.'
+            ]
+          },
+          cr_3: {
+            prompt: 'A párod elmondja, hogy megbántotta egy megjegyzésed. Hogyan reagálsz elsőként?',
+            options: [
+              '„Sajnálom, hogy ez rosszul esett — meséld el, hogyan élted meg.”',
+              '„Ne vedd már ennyire a szívedre, csak vicceltem.”',
+              '„Bezzeg te múlt héten sokkal durvábbat mondtál.”'
+            ],
+            insights: [
+              'A másik érzésének elismerése azonnal csökkenti a feszültséget, még akkor is, ha nem akartál bántani.',
+              'A szándék megmagyarázása az érzés meghallgatása előtt sokszor elutasításnak hat.',
+              'A régi sérelmek behozása elviszi a fókuszt a jelenlegi helyzet gyógyításáról.'
+            ]
+          },
+          cr_4: {
+            prompt: 'Szeretnél egy kis egyedüllétet feltöltődéshez. Melyik megfogalmazás a legtisztább?',
+            options: [
+              '„Hagyjál már békén egy kicsit, elegem van mindenből.”',
+              '„Nagyon elfáradtam ma, szükségem van 30 perc csendre, utána szívesen együtt vacsorázom veled.”',
+              'Elvonulok szó nélkül a másik szobába.'
+            ],
+            insights: [
+              'A hirtelen elutasítás mögött gyakran egyszerű fáradtság van — érdemes ezt nevén nevezni.',
+              'Kiváló határhúzás: megmondtad az igényedet, az időkeretet és a visszakapcsolódás szándékát is.',
+              'Egy rövid jelzés megelőzi, hogy a másik azt higgye, rá haragszol.'
+            ]
+          }
+        }
+      },
+      self_growth: {
+        title: 'Határhúzás és belső egyensúly',
+        desc: 'Erősítsd az önismeretedet: hogyan maradj nyugodt, hiteles és magabiztos nyomás alatt is.',
+        questions: {
+          sg_1: {
+            prompt: 'Valaki olyan szívességet kér, amire ma tényleg nincs kapacitásod. Mi az egészséges válasz?',
+            options: [
+              '„Ma sajnos nem fér bele az időmbe, de holnap délután szívesen segítek.”',
+              'Igent mondok, aztán egész este dühös vagyok magamra.',
+              'Hosszú kifogáslistát találok ki, hogy ne haragudjon meg.'
+            ],
+            insights: [
+              'A kedves, rövid nemet mondás megóvja az energiádat és hosszú távon hitelesebbé tesz.',
+              'A saját határaid átlépése csendes kiégéshez és rejtett nehezteléshez vezethet.',
+              'Egy őszinte, rövid válasz általában jobban működik, mint a túlmagyarázás.'
+            ]
+          },
+          sg_2: {
+            prompt: 'Hibáztál valamiben, ami fontos volt. Melyik belső hang visz előre?',
+            options: [
+              '„Mindig mindent elrontok.”',
+              '„Igazából a körülmények hibája volt, nem az enyém.”',
+              '„Ez most nem sikerült, nézzük meg, mit tanulhatok belőle a következő alkalomra.”'
+            ],
+            insights: [
+              'Az általánosító önkritika bénít — válaszd szét a tetteidet a saját értékedtől.',
+              'A felelősség áthárítása rövid távon kényelmes, de elveszi tőled a fejlődés kulcsát.',
+              'A növekedési szemlélet hibából tapasztalatot csinál, bűntudat nélkül.'
+            ]
+          },
+          sg_3: {
+            prompt: 'Mit teszel, amikor túlpörögnek a gondolataid este?',
+            options: [
+              'Még egy óráig görgetem a telefonomat, hátha eltereli a figyelmem.',
+              'Leírok 3 dolgot, ami ma rendben volt, és 1 teendőt holnapra, majd leteszem.',
+              'Addig rágódom rajta, amíg teljesen ki nem merülök.'
+            ],
+            insights: [
+              'A késő esti képernyő inkább ébren tartja az idegrendszert, mint megnyugtatja.',
+              'A papírra vagy tükörbe kiírt gondolat lezárja a belső kört és tehermentesíti az elmét.',
+              'A körbe-körbe járó rágódást egy rövid légzőritmus vagy leírás gyorsan megszakítja.'
+            ]
+          },
+          sg_4: {
+            prompt: 'Mi jelzi számodra a legkorábban, hogy ideje lassítani?',
+            options: [
+              'Ha apró dolgokon is türelmetlenebbé válok és feszül a vállam.',
+              'Csak akkor veszem észre, amikor már teljesen lemerültem.',
+              'Általában mások szólnak rám, hogy feszült vagyok.'
+            ],
+            insights: [
+              'A korai testi és érzelmi jelzések felismerése a legjobb önvédelmi szupererő.',
+              'Érdemes napi 1 perc hőmérő-checket tartani még azelőtt, hogy elfogyna a tartalék.',
+              'A külső visszajelzés értékes jelzőfény — vedd kíméletes meghívásnak a pihenésre.'
+            ]
+          }
+        }
+      },
+      couple_sync: {
+        title: 'Páros Tükör-Kvíz',
+        desc: 'Töltsétek ki ketten vagy váltva: fedezd fel a közös ritmusotokat és a párod nézőpontját.',
+        questions: {
+          cs_1: {
+            prompt: 'Melyik közös hétvégi program töltene fel kettőtöket a legjobban most?',
+            options: [
+              'Egy csendes természetközeli séta vagy kirándulás telefon nélkül.',
+              'Közös főzés, nevetés és egy esti társasjáték otthon.',
+              'Egy spontán kávézó, mozi vagy új hely felfedezése együtt.'
+            ],
+            insights: [
+              'Beszéljétek meg, melyiket választotta a másik — ebből rögtön kész a következő közös randiötlet.',
+              'Az otthoni játékos esték kis energiabefektetéssel is nagy közelséget adnak.',
+              'Az újdonság élménye bizonyítottan frissíti a páros dinamikát.'
+            ]
+          },
+          cs_2: {
+            prompt: 'Miben vagytok a legerősebbek csapatként?',
+            options: [
+              'Abban, hogy nehezebb helyzetben is összezárunk és számíthatunk egymásra.',
+              'A közös humorunkban és abban, hogy meg tudjuk nevettetni egymást.',
+              'Abban, hogy őszintén meg tudjuk beszélni, mi zajlik bennünk.'
+            ],
+            insights: [
+              'A megbízhatóság a párkapcsolati biztonság alapköve — mondd is ki ezt ma a párodnak.',
+              'A közös humor az egyik legjobb feszültségoldó a mindennapokban.',
+              'A nyílt, biztonságos kommunikáció bármelyik nehézségen átsegít.'
+            ]
+          },
+          cs_3: {
+            prompt: 'Melyik apró napi szokás erősítené meg a kapcsolatotokat ezen a héten?',
+            options: [
+              'Esténként 5 perc: „Mi volt ma a legjobb pillanatod?”',
+              'Egy 20 másodperces ölelés hazaérkezéskor, rohanás nélkül.',
+              'Heti 1 telefonmentes közös vacsora vagy séta.'
+            ],
+            insights: [
+              'A rövid napi rituálék többet számítanak a hosszú távú boldogságnál, mint a ritka nagy gesztusok.',
+              'A 20 másodperces ölelés bizonyítottan csökkenti a stresszhormon-szintet.',
+              'A naptárba beírt közös idő megvédi a kapcsolatot a hétköznapi rohanástól.'
+            ]
+          },
+          cs_4: {
+            prompt: 'Mit szeretnél, ha a párod gyakrabban tudna rólad?',
+            options: [
+              'Hogy akkor is szeretem és értékelem, amikor fáradt vagy csendes vagyok.',
+              'Hogy mikor mire vágyom igazán anélkül, hogy találgatnia kellene.',
+              'Hogy mennyire hálás vagyok az apró dolgokért, amiket értem tesz.'
+            ],
+            insights: [
+              'Egyetlen őszinte mondat ma este hatalmas megkönnyebbülést adhat mindkettőtöknek.',
+              'Az igények kimondása nem önzőség, hanem térkép a párod kezébe.',
+              'A kimondott hála azonnal emeli a kapcsolat érzelmi hőmérsékletét.'
+            ]
+          }
+        }
+      }
+    },
+    boardUi: {
+      title: 'Közös Út — Páros Társasjáték',
+      subtitle: 'Dobjatok felváltva (Partner A és Partner B), teljesítsétek a mező kártyáját és gyűjtsetek közös pontokat!',
+      rollBtn: 'Dobás a kockával',
+      completeTurnBtn: 'Feladat teljesítve (pont jóváírása)',
+      switchPlayerHint: 'Aktív játékos',
+      lapLabel: 'Közös körök',
+      turnsLabel: 'Teljesített körök',
+      lastRollLabel: 'Utolsó dobás',
+      lapBonusMsg: 'Közös kör teljesítve! +50 bónusz páros pont!',
+      tileTypes: {
+        start: 'Start mező',
+        quiz: 'Villámkvíz mező',
+        question: 'Őszinte kérdés',
+        challenge: 'Közös kihívás',
+        knowledge: 'Önismereti tipp',
+        bonus: 'Bónusz mező'
+      },
+      tiles: {
+        t0: { title: 'Közös rajt', body: 'Mondjátok ki egymásnak egy mondatban, miért jó ma együtt játszani.' },
+        t1: { title: 'Hálás pillanat', body: 'Nevezz meg egy apró dolgot az elmúlt 3 napból, amiért hálás vagy a párodnak.' },
+        t2: { title: 'Mennyire ismersz?', body: 'Tippeld meg, mi a párod kedvenc pihentető programja egy fárasztó hét után, majd ellenőrizzétek!' },
+        t3: { title: '20 másodperces ölelés', body: 'Álljatok meg 20 másodpercre egy csendes, nyugodt ölelésre, majd vegyetek együtt egy mély levegőt.' },
+        t4: { title: 'EMK aranytipp', body: 'Tipp: A „Te mindig...” helyett mondd azt: „Most ezt érzem, és az segítene nekem, ha...”' },
+        t5: { title: 'Belső erősség', body: 'Mondj egy tulajdonságot, amit igazán csodálsz a párodban!' },
+        t6: { title: 'Közös Bónusz +30 XP', body: 'Válasszatok ki együtt 1 közös mini-programot a következő 7 napra (séta, film, főzés vagy kávé).' },
+        t7: { title: 'Szemkontaktus kihívás', body: 'Nézzetek egymás szemébe 15 másodpercig mosolyogva, szó nélkül, majd mondjátok el, milyen érzés volt.' },
+        t8: { title: 'Villámkvíz: Szeretetnyelv', body: 'Melyik tölti fel gyorsabban a párodat ma: egy bók, egy ölelés vagy egy közös séta? Tippelj és kérdezd meg!' },
+        t9: { title: '90 másodperces szabály', body: 'Tipp: Egy hirtelen érzelmi hullám biológiai csúcsa kb. 90 másodperc — ha ennyit kivársz, tisztábban tudsz szólni.' },
+        t10: { title: 'Kívánság-kártya', body: 'Mi az az egy apró gesztus, aminek a héten nagyon örülnél a párodtól?' },
+        t11: { title: 'Három gyors dicséret', body: 'Sorolj fel 3 dolgot 30 másodperc alatt, ami miatt szeretsz a pároddal lenni!' },
+        t12: { title: 'Harmónia Bónusz +30 XP', body: 'Adjátok át egymásnak a „Közös Csapat” elismerést: mi volt a legjobb közös döntésetek az idén?' },
+        t13: { title: 'Villámkvíz: Feltöltődés', body: 'Tippeld meg, mi esne a legjobban a párodnak egy szabad szombat reggelen!' },
+        t14: { title: 'Érzelmi bankbetét', body: 'Tipp: A tartós párok 5 pozitív gesztust tesznek 1 nehéz helyzet mellé — minden apró kedvesség számít.' },
+        t15: { title: 'Következő közös cél', body: 'Tűzzetek ki egy közös, játékos célt a következő hónapra, amit együtt fogtok megünnepelni!' }
+      }
+    },
+    goalsUi: {
+      title: 'Elérendő célok és küldetések',
+      subtitle: 'Teljesíts napi és közös célokat pontokért — némelyik automatikusan kipipálódik használat közben!',
+      markDoneBtn: 'Teljesítettem',
+      doneBadge: 'Teljesítve',
+      progressLabel: 'Teljesített célok'
+    },
+    goals: {
+      goal_first_quiz: {
+        title: 'Első önismereti kvíz',
+        desc: 'Tölts ki legalább 1 önismereti vagy páros kvízt a Játék fülön.'
+      },
+      goal_board_turn: {
+        title: 'Közös Út első lépés',
+        desc: 'Dobj a kockával és teljesíts 1 feladatkártyát a társasjátékban.'
+      },
+      goal_partner_appreciation: {
+        title: 'Mai elismerés a párodnak',
+        desc: 'Mondj vagy írj ma egy konkrét, őszinte elismerést a párodnak, majd pipáld ki!'
+      },
+      goal_30s_helper: {
+        title: '30 másodperces tudatos szünet',
+        desc: 'Használd a Villám-Tükör 30 mp-es segítő nyitányát (Lassíts le vagy Mondd ki most).'
+      },
+      goal_mirror_session: {
+        title: 'Teljes Tükör-ülés',
+        desc: 'Zárj le egy választott önismereti szobát és nézd meg a Minta-térképedet.'
+      },
+      goal_knowledge_card: {
+        title: 'Tudásmorzsa elsajátítása',
+        desc: 'Olvass el legalább 1 önismereti tudáskártyát a Tudástár fülön.'
+      }
+    },
+    knowledgeUi: {
+      title: 'Önismereti és Párkapcsolati Tudástár',
+      subtitle: 'Gyorsan használható pszichológiai és kommunikációs alapelvek konkrét gyakorlatokkal, offline is.',
+      readBtn: 'Elolvastam (+15 XP)',
+      readBadge: 'Elolvasva',
+      stepsHeading: 'Gyors gyakorlat (3 lépés)',
+      categories: {
+        all: 'Összes',
+        communication: 'Kommunikáció',
+        connection: 'Kapcsolódás',
+        self: 'Önismeret',
+        calm: 'Lecsillapodás'
+      }
+    },
+    knowledge: {
+      k_emk: {
+        title: 'Erőszakmentes Kommunikáció (EMK) 4 lépése',
+        summary: 'A vádaskodás nélküli párbeszéd váza: tény, érzés, szükséglet és konkrét, teljesíthető kérés.',
+        steps: [
+          'Mondd ki a megfigyelt tényt ítélkezés nélkül („Amikor később értél haza jelzés nélkül...”).',
+          'Nevezd meg a saját érzésedet és igényedet („...aggódtam, mert fontos nekem a kiszámíthatóság.”).',
+          'Fogalmazz meg egy apró, pozitív kérést („Kérlek, írj egy sort, ha 15 percnél többet csúszol.”).'
+        ]
+      },
+      k_i_statement: {
+        title: 'Az Én-üzenet képlete',
+        summary: 'A „Te mindig...” kezdetű mondatok védekezést indítanak; az „Én most...” kezdet nyitottságot teremt.',
+        steps: [
+          'Kezdd önmagaddal: „Most azt élem meg, hogy...”',
+          'Kerüld a „soha” és „mindig” általánosításokat.',
+          'Zárd közös megoldással: „Hogyan tudnánk ezt együtt könnyebbé tenni?”'
+        ]
+      },
+      k_love_languages: {
+        title: 'Az 5 szeretetnyelv a gyakorlatban',
+        summary: 'Elismerő szavak, minőségi idő, ajándékozás, szívességek és testi érintés — mindenki mástól töltődik fel.',
+        steps: [
+          'Figyeld meg, mire panaszkodik a párod a leggyakrabban — az gyakran a fő szeretetnyelvét mutatja.',
+          'Kérdezzétek meg egymástól: „Melyik 2 dologból érzed leginkább, hogy fontos vagy?”',
+          'Tegyél ma 1 apró gesztust a párod nyelvén, még ha nem az a te alapértelmezett nyelved.'
+        ]
+      },
+      k_emotional_bank: {
+        title: 'Érzelmi bankbetét (5:1 szabály)',
+        summary: 'A kutatások szerint a kiegyensúlyozott kapcsolatokban 1 konfliktusra legalább 5 apró pozitív pillanat jut.',
+        steps: [
+          'Vedd észre a párod apró kapcsolódási kísérleteit (egy kérdés, egy vicc, egy pillantás).',
+          'Fordulj feléjük rövid figyelemmel, ne legyints rájuk.',
+          'Nap végén mondjatok egymásnak 1-1 apró köszönetet.'
+        ]
+      },
+      k_attachment: {
+        title: 'Kötődési minták röviden',
+        summary: 'Stressz alatt valaki közelebb húzódik (megnyugtatást keres), más visszahúzódik (teret kér). Mindkettő védelem.',
+        steps: [
+          'Ismerd fel, te feszültségkor inkább beszélni akarsz azonnal, vagy elcsendesedni.',
+          'Beszéljétek meg nyugodt pillanatban, mi ad biztonságot a másiknak vita közben.',
+          'Használjátok a Villám-Tükör profilonkénti segítő módját (Lassíts le / Mondd ki most).'
+        ]
+      },
+      k_boundaries: {
+        title: 'Egészséges határok bűntudat nélkül',
+        summary: 'A határ nem fal a másik ellen, hanem világos útmutató arról, hogyan tudtok hosszú távon jól együttműködni.',
+        steps: [
+          'Fogalmazz röviden, kedvesen és határozottan.',
+          'Ajánlj alternatívát, ha szeretnél („Ma nem, de holnap délután igen.”).',
+          'Tiszteld a párod nemet mondását is — ez építi a kölcsönös bizalmat.'
+        ]
+      },
+      k_90sec_wave: {
+        title: 'A 90 másodperces érzelmi hullám',
+        summary: 'Egy erős stresszreakció kémiai lecsengése kb. 90 másodperc, ha közben nem tápláljuk tovább dühös gondolatokkal.',
+        steps: [
+          'Vedd észre a testi jelet (szapora szívverés, megfeszülő állkapocs).',
+          'Indítsd el a 30 mp-es légzőgyűrűt: 4 mp be, 4 mp bent, 6 mp ki.',
+          'Csak a hullám lecsengése után válaszolj — így önmagad maradsz.'
+        ]
+      },
+      k_repair_attempt: {
+        title: 'Javítási kísérlet vita közben',
+        summary: 'A sikeres párok titka nem a vita hiánya, hanem az apró „fékező” mondatok, amelyek visszahozzák a csapatérzést.',
+        steps: [
+          'Mondj egy feszültségoldó mondatot: „Egy oldalon állunk, kezdjük újra nyugodtabban.”',
+          'Ha a párod tesz egy békülő gesztust, fogadd el, ne told el büszkeségből.',
+          'Zárjátok a beszélgetést 1 apró, következő 24 órás vállalással.'
+        ]
+      }
+    }
   }
 };

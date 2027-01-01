@@ -526,12 +526,12 @@ textarea {
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
-  width: min(calc(100% - 1.5rem), 36rem);
+  width: min(calc(100% - 1rem), 38rem);
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.25rem;
-  padding: 0.35rem;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.2rem;
+  padding: 0.32rem;
   border-radius: 18px;
   border: 1px solid var(--border-subtle);
   background: var(--nav-solid-bg);
@@ -547,7 +547,7 @@ textarea {
 
 .nav-item {
   font-family: var(--font-sans);
-  font-size: 0.84rem;
+  font-size: clamp(0.72rem, 2.6vw, 0.84rem);
   font-weight: 500;
   min-height: 44px;
   border: 0;
@@ -555,7 +555,10 @@ textarea {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  padding: 0.4rem 0.25rem;
+  padding: 0.35rem 0.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-item.is-active {
@@ -603,6 +606,470 @@ dialog::backdrop {
   margin-top: 1rem;
 }
 
+/* --- Játékos Önfejlesztés, Kvízek, Társasjáték, Célok és Tudástár --- */
+.play-xp-card {
+  margin-bottom: 1rem;
+}
+
+.xp-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.xp-level-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 3.2vw, 1.3rem);
+}
+
+.xp-subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.xp-pill-badge {
+  flex-shrink: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent-warm-soft);
+  color: var(--accent-warm);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.xp-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  margin-bottom: 0.7rem;
+}
+
+.xp-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-warm), var(--accent-calm));
+}
+
+.xp-partners-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.xp-partner-chip {
+  font-size: 0.82rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.xp-partner-chip.is-active {
+  border-color: var(--accent-warm);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.play-subtabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.play-subtab-btn {
+  min-height: 40px;
+  border: 0;
+  border-radius: calc(var(--radius-md) - 4px);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: clamp(0.75rem, 2.6vw, 0.88rem);
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.35rem 0.25rem;
+}
+
+.play-subtab-btn.is-active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+}
+
+.play-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+.play-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.play-card h3,
+.play-card h4 {
+  margin: 0;
+  font-family: var(--font-serif);
+}
+
+.play-card.is-completed {
+  border-color: var(--accent-calm);
+}
+
+.play-badge {
+  display: inline-block;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--accent-warm-soft);
+  color: var(--accent-warm);
+  white-space: nowrap;
+}
+
+.play-badge.is-done {
+  background: var(--accent-calm-soft);
+  color: var(--accent-calm);
+}
+
+.quiz-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.85rem 0;
+}
+
+.quiz-option-btn {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.quiz-option-btn.is-picked {
+  border-color: var(--accent-warm);
+  background: var(--accent-warm-soft);
+  font-weight: 600;
+}
+
+.quiz-live-insight,
+.quiz-result-box {
+  background: var(--accent-calm-soft);
+  border: 1px solid var(--accent-calm);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.quiz-insights-list {
+  padding-left: 1.15rem;
+  margin: 0.6rem 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.board-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.board-stat-chip {
+  font-size: 0.82rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.board-svg-host svg {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.board-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.85rem 0;
+}
+
+.board-task-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.board-task-card h4 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+}
+
+.board-task-card p {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.board-lap-banner {
+  color: var(--accent-calm);
+  font-weight: 600;
+}
+
+.knowledge-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.knowledge-steps-heading {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.knowledge-steps-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* --- 4-Sablonos Modern Skin & Elrendezés Választó --- */
+.template-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.65rem;
+}
+
+.template-card {
+  text-align: left;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.template-card.is-selected {
+  border-color: var(--accent-warm);
+  background: var(--accent-warm-soft);
+}
+
+.template-card-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.template-card-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.template-swatch {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  margin-bottom: 0.2rem;
+}
+
+.template-swatch-editorial {
+  background: linear-gradient(90deg, #F7F3EC 0%, #B85D3B 55%, #5C7262 100%);
+}
+
+.template-swatch-playful {
+  background: linear-gradient(90deg, #E05A47 0%, #F4B942 50%, #1F8A70 100%);
+}
+
+.template-swatch-bento {
+  background: linear-gradient(90deg, #2E5AAC 0%, #1E2430 55%, #C7781F 100%);
+}
+
+.template-swatch-zen {
+  background: linear-gradient(90deg, #E9E6DE 0%, #4A6B5D 55%, #2D3632 100%);
+}
+
+/* =====================================================================
+ * 4 TELJESEN ELTÉRŐ MODERN SKIN ÉS ELRENDEZÉSI SABLON (data-template)
+ * 1. editorial (alapértelmezett Pergamen Napló — a :root tokeneket tartja)
+ * 2. playful   (Játékos Stúdió — élénk korall/menta, 22px rádiusz, 2 oszlop)
+ * 3. bento     (Bento Műszerfal — aszimmetrikus rács, kobalt/borostyán)
+ * 4. zen       (Minimalista Fókusz — skandináv csend, levegős hajszálvonal)
+ * ===================================================================== */
+
+:root[data-template="playful"] {
+  --bg-canvas: light-dark(#FBF7F2, #131620);
+  --bg-surface: light-dark(#FFFFFF, #1B2030);
+  --bg-elevated: light-dark(#F4ECE1, #242B40);
+  --text-primary: light-dark(#1F2433, #F2F4FA);
+  --text-muted: light-dark(#5E6578, #A6B0C8);
+  --accent-warm: light-dark(#E05A47, #FF7B68);
+  --accent-warm-soft: light-dark(rgba(224, 90, 71, 0.14), rgba(255, 123, 104, 0.18));
+  --accent-calm: light-dark(#1F8A70, #4AD2B0);
+  --accent-calm-soft: light-dark(rgba(31, 138, 112, 0.14), rgba(74, 210, 176, 0.18));
+  --border-subtle: light-dark(rgba(31, 36, 51, 0.11), rgba(242, 244, 250, 0.14));
+  --nav-glass-bg: light-dark(rgba(255, 255, 255, 0.88), rgba(27, 32, 48, 0.88));
+  --nav-solid-bg: light-dark(#FFFFFF, #1B2030);
+  --radius-md: 22px;
+  --radius-sm: 14px;
+}
+
+:root[data-template="playful"] .surface-block,
+:root[data-template="playful"] .room-entry,
+:root[data-template="playful"] .play-card {
+  box-shadow: 0 8px 24px rgba(31, 36, 51, 0.06);
+}
+
+:root[data-template="playful"] .btn-primary {
+  border-radius: 999px;
+}
+
+:root[data-template="playful"] .bottom-nav {
+  border-radius: 999px;
+  padding: 0.35rem 0.5rem;
+}
+
+:root[data-template="playful"] .nav-item {
+  border-radius: 999px;
+}
+
+@media (min-width: 560px) {
+  :root[data-template="playful"] .editorial-list,
+  :root[data-template="playful"] .play-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+:root[data-template="bento"] {
+  --bg-canvas: light-dark(#F2F4F8, #101318);
+  --bg-surface: light-dark(#FFFFFF, #171B23);
+  --bg-elevated: light-dark(#E7ECF4, #202632);
+  --text-primary: light-dark(#151922, #EDF1F7);
+  --text-muted: light-dark(#566074, #9BA6BA);
+  --accent-warm: light-dark(#2E5AAC, #6C9BFF);
+  --accent-warm-soft: light-dark(rgba(46, 90, 172, 0.12), rgba(108, 155, 255, 0.18));
+  --accent-calm: light-dark(#C7781F, #F0A84B);
+  --accent-calm-soft: light-dark(rgba(199, 120, 31, 0.14), rgba(240, 168, 75, 0.18));
+  --border-subtle: light-dark(rgba(21, 25, 34, 0.16), rgba(237, 241, 247, 0.16));
+  --nav-glass-bg: light-dark(rgba(255, 255, 255, 0.9), rgba(23, 27, 35, 0.9));
+  --nav-solid-bg: light-dark(#FFFFFF, #171B23);
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --measure: min(100%, 84ch);
+}
+
+:root[data-template="bento"] .surface-block,
+:root[data-template="bento"] .room-entry,
+:root[data-template="bento"] .play-card {
+  border-width: 1.5px;
+}
+
+:root[data-template="bento"] .editorial-list,
+:root[data-template="bento"] .play-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+:root[data-template="bento"] .editorial-list > :first-child,
+:root[data-template="bento"] .play-cards-grid > :first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 440px) {
+  :root[data-template="bento"] .editorial-list,
+  :root[data-template="bento"] .play-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+:root[data-template="bento"] .bottom-nav {
+  border-radius: 12px;
+  border-width: 1.5px;
+}
+
+:root[data-template="zen"] {
+  --bg-canvas: light-dark(#F5F4F0, #151615);
+  --bg-surface: light-dark(#FAF9F6, #1C1E1C);
+  --bg-elevated: light-dark(#ECEAE3, #242724);
+  --text-primary: light-dark(#222623, #E8EAE7);
+  --text-muted: light-dark(#646B66, #9FA7A1);
+  --accent-warm: light-dark(#4A6B5D, #83A897);
+  --accent-warm-soft: light-dark(rgba(74, 107, 93, 0.12), rgba(131, 168, 151, 0.16));
+  --accent-calm: light-dark(#6E7A65, #9BB08E);
+  --accent-calm-soft: light-dark(rgba(110, 122, 101, 0.12), rgba(155, 176, 142, 0.16));
+  --border-subtle: light-dark(rgba(34, 38, 35, 0.1), rgba(232, 234, 231, 0.12));
+  --nav-glass-bg: light-dark(rgba(250, 249, 246, 0.9), rgba(28, 30, 28, 0.9));
+  --nav-solid-bg: light-dark(#FAF9F6, #1C1E1C);
+  --radius-md: 8px;
+  --radius-sm: 6px;
+  --measure: min(100%, 64ch);
+}
+
+:root[data-template="zen"] .surface-block,
+:root[data-template="zen"] .room-entry,
+:root[data-template="zen"] .play-card {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  padding-inline: 0.25rem;
+}
+
+:root[data-template="zen"] .app-header {
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .helper-ring-progress,
   .helper-breath-core {
@@ -610,7 +1077,10 @@ dialog::backdrop {
   }
 
   .btn,
-  .nav-item {
-    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  .nav-item,
+  .template-card,
+  .quiz-option-btn,
+  .xp-progress-fill {
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, width 0.28s ease;
   }
 }

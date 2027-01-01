@@ -10,13 +10,22 @@ import {
 import { createEntitlementManager } from '../core/entitlement.js';
 import { createBackendAdapter } from '../adapters/backendAdapter.js';
 import { CORE_PACKS, createRoomsRegistry } from '../packs/roomsRegistry.js';
+import {
+  normalizeTemplateId,
+  createInitialGameState,
+  normalizeGameState,
+  completeGoal
+} from '../packs/gameEngine.js';
 import { getDictionary, t } from '../i18n/index.js';
 import { renderPatternMapSvg, renderMoodTrendSvg } from './svgCharts.js';
 import { mountHelperRitual, normalizeHelperMode } from './helperRitual.js';
+import { createPlayViewController } from './playView.js';
 
 const STORAGE_KEYS = {
   settings: 'mi_settings_v3',
   colorScheme: 'mi_color_scheme',
+  template: 'mi_template_v3',
+  gameState: 'mi_game_state_v3',
   draft: 'mi_draft_v3',
   vaultPrefix: 'mi_vault_pkg_'
 };
@@ -30,12 +39,14 @@ const DEFAULT_SETTINGS = {
   helperModeB: 'kimondas',
   lang: 'hu',
   lockMode: 'immediate',
-  activeProfile: 'partner_a'
+  activeProfile: 'partner_a',
+  template: 'editorial'
 };
 
 const state = {
   settings: { ...DEFAULT_SETTINGS },
   colorScheme: 'light dark',
+  gameState: createInitialGameState(),
   activeView: 'rooms',
   activeRoom: null,
   stepIndex: 0,
@@ -89,20 +100,47 @@ function loadSettings() {
         ...DEFAULT_SETTINGS,
         ...parsed,
         helperModeA: normalizeHelperMode(parsed?.helperModeA, 'partner_a'),
-        helperModeB: normalizeHelperMode(parsed?.helperModeB, 'partner_b')
+        helperModeB: normalizeHelperMode(parsed?.helperModeB, 'partner_b'),
+        template: normalizeTemplateId(parsed?.template || safeStorageGet(STORAGE_KEYS.template, 'editorial'))
       };
     } catch {
       state.settings = { ...DEFAULT_SETTINGS };
     }
+  } else {
+    state.settings.template = normalizeTemplateId(safeStorageGet(STORAGE_KEYS.template, 'editorial'));
   }
   const savedScheme = safeStorageGet(STORAGE_KEYS.colorScheme, 'light dark');
   if (savedScheme === 'light' || savedScheme === 'dark' || savedScheme === 'light dark') {
     state.colorScheme = savedScheme;
   }
+  const rawGame = safeStorageGet(STORAGE_KEYS.gameState);
+  if (rawGame) {
+    try {
+      state.gameState = normalizeGameState(JSON.parse(rawGame));
+    } catch {
+      state.gameState = createInitialGameState();
+    }
+  }
 }
 
 function saveSettings() {
   safeStorageSet(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+  safeStorageSet(STORAGE_KEYS.template, normalizeTemplateId(state.settings.template));
+}
+
+function saveGameState(nextGameState) {
+  state.gameState = normalizeGameState(nextGameState);
+  safeStorageSet(STORAGE_KEYS.gameState, JSON.stringify(state.gameState));
+}
+
+function applyTemplate(templateId) {
+  const safeId = normalizeTemplateId(templateId);
+  state.settings.template = safeId;
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.setAttribute('data-template', safeId);
+  }
+  saveSettings();
+  playController.render();
 }
 
 let cachedAdapterKey = null;
@@ -135,7 +173,8 @@ function applySetupFragmentIfPresent() {
       nameB: typeof d.nameB === 'string' && d.nameB.trim() ? d.nameB.trim() : state.settings.nameB,
       helperModeA: normalizeHelperMode(d.helperModeA, 'partner_a'),
       helperModeB: normalizeHelperMode(d.helperModeB, 'partner_b'),
-      lang: d.lang === 'en' ? 'en' : 'hu'
+      lang: d.lang === 'en' ? 'en' : 'hu',
+      template: normalizeTemplateId(d.template || state.settings.template)
     };
     saveSettings();
   }
@@ -260,6 +299,23 @@ const vaultManager = createVaultSessionManager({
   getTimeoutMode: () => state.settings.lockMode || 'immediate'
 });
 
+const playController = createPlayViewController({
+  getSettings: () => state.settings,
+  getGameState: () => state.gameState,
+  setGameState: (next) => saveGameState(next),
+  onSelectTemplate: (templateId) => applyTemplate(templateId),
+  onSwitchProfile: () => {
+    state.settings.activeProfile = state.settings.activeProfile === 'partner_a' ? 'partner_b' : 'partner_a';
+    state.unlockedPin = null;
+    state.sessions = [];
+    vaultManager.lockNow();
+    saveSettings();
+    renderTexts();
+    if (state.activeView === 'bridge') renderBridgeView();
+    if (state.activeView === 'radar') renderRadarView();
+  }
+});
+
 function getVaultStorageKey() {
   return `${STORAGE_KEYS.vaultPrefix}${state.settings.activeProfile}`;
 }
@@ -316,9 +372,13 @@ function switchView(viewName) {
   if (globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
     globalThis.navigator?.vibrate?.(12);
   }
+  if (viewName === 'play') playController.render();
   if (viewName === 'radar') renderRadarView();
   if (viewName === 'bridge') renderBridgeView();
-  if (viewName === 'settings') populateSettingsForm();
+  if (viewName === 'settings') {
+    populateSettingsForm();
+    playController.render();
+  }
 }
 
 function renderTexts() {
@@ -336,6 +396,7 @@ function renderTexts() {
   setText('file-protocol-text', dict.warnings.fileProtocol);
   setText('rooms-heading', dict.rooms.sectionTitle);
   setText('nav-rooms', dict.nav.rooms);
+  setText('nav-play', dict.nav.play);
   setText('nav-bridge', dict.nav.bridge);
   setText('nav-radar', dict.nav.radar);
   setText('nav-settings', dict.nav.settings);
@@ -345,6 +406,8 @@ function renderTexts() {
   setText('radar-heading', dict.radar.title);
   setText('radar-lead', dict.radar.subtitle);
   setText('settings-heading', dict.settings.title);
+  setText('settings-template-heading', dict.templates.sectionTitle);
+  setText('settings-template-desc', dict.templates.sectionDesc);
   setText('save-settings-btn', dict.settings.saveConnection);
   setText('test-connection-btn', dict.settings.testConnection);
   setText('copy-invite-btn', dict.settings.copyInviteLink);
@@ -355,6 +418,7 @@ function renderTexts() {
 
   updateVaultUi();
   renderRoomsList();
+  playController.render();
 }
 
 function renderRoomsList() {
@@ -573,6 +637,11 @@ async function finishRoomSession() {
     const fallback = state.answers.filter(Boolean).join('\n\n');
     state.mirrorResultText = fallback;
     out.textContent = fallback;
+  }
+  const goalRes = completeGoal(state.gameState, state.settings.activeProfile, 'goal_mirror_session');
+  if (goalRes.completed) {
+    saveGameState(goalRes.state);
+    playController.render();
   }
 }
 
@@ -952,7 +1021,11 @@ function bindEvents() {
   });
 
   document.getElementById('export-json-btn')?.addEventListener('click', () => {
-    downloadFile('mi-lelki-tukor-export.json', JSON.stringify({ version: '3.0', sessions: state.sessions }, null, 2), 'application/json');
+    downloadFile(
+      'mi-lelki-tukor-export.json',
+      JSON.stringify({ version: '3.2', sessions: state.sessions, gameState: state.gameState }, null, 2),
+      'application/json'
+    );
   });
 
   document.getElementById('import-json-input')?.addEventListener('change', async (e) => {
@@ -963,6 +1036,10 @@ function bindEvents() {
       const parsed = JSON.parse(await file.text());
       if (Array.isArray(parsed?.sessions)) {
         state.sessions = parsed.sessions;
+        if (parsed?.gameState && typeof parsed.gameState === 'object') {
+          saveGameState(parsed.gameState);
+          playController.render();
+        }
         if (state.unlockedPin) await persistSessionsToVault();
         renderRadarView();
         if (statusEl) statusEl.textContent = 'Importálás sikeres.';
@@ -1048,7 +1125,8 @@ function bindEvents() {
       nameB: state.settings.nameB,
       helperModeA: state.settings.helperModeA,
       helperModeB: state.settings.helperModeB,
-      lang: state.settings.lang
+      lang: state.settings.lang,
+      template: state.settings.template
     });
     const base = `${globalThis.location.origin}${globalThis.location.pathname}`;
     const inviteUrl = `${base}${fragment}`;
@@ -1065,10 +1143,14 @@ function bindEvents() {
     if (event.key === STORAGE_KEYS.colorScheme) {
       applyColorScheme(event.newValue || 'light dark');
     }
+    if (event.key === STORAGE_KEYS.template && event.newValue) {
+      applyTemplate(event.newValue);
+    }
   });
 
   globalThis.addEventListener('hashchange', () => {
     if (applySetupFragmentIfPresent()) {
+      applyTemplate(state.settings.template);
       renderTexts();
       refreshAiStatus();
     }
@@ -1082,6 +1164,7 @@ function init() {
   loadSettings();
   applySetupFragmentIfPresent();
   applyColorScheme(state.colorScheme);
+  applyTemplate(state.settings.template);
 
   const fileBanner = document.getElementById('file-protocol-banner');
   if (fileBanner && globalThis.location?.protocol === 'file:') {

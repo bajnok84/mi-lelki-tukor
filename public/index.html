@@ -12,6 +12,14 @@
       }
     } catch (_) {}
     try {
+      var savedTpl = localStorage.getItem('mi_template_v3');
+      if (savedTpl === 'editorial' || savedTpl === 'playful' || savedTpl === 'bento' || savedTpl === 'zen') {
+        document.documentElement.setAttribute('data-template', savedTpl);
+      } else {
+        document.documentElement.setAttribute('data-template', 'editorial');
+      }
+    } catch (_) {}
+    try {
       if (location.hash && location.hash.indexOf('#setup=') === 0) {
         sessionStorage.setItem('mi_pending_setup_hash', location.hash);
         if (history && typeof history.replaceState === 'function') {
@@ -119,6 +127,24 @@
           </div>
         </article>
       </div>
+    </section>
+
+    <section id="view-play" class="view-section" data-view="play" hidden>
+      <div class="section-head">
+        <h2 id="play-heading">Játékos Önfejlesztés</h2>
+        <p id="play-lead" class="section-lead">Kvízek, pontgyűjtő célok, közös páros társasjáték és gyakorlati önismereti tudástár mindkettőtöknek.</p>
+      </div>
+
+      <article class="surface-block play-xp-card" id="play-xp-summary"></article>
+
+      <div id="play-subtabs" class="play-subtabs" role="tablist" aria-label="Játékos alfülek"></div>
+
+      <div id="play-content-host"></div>
+
+      <article class="surface-block">
+        <h3 id="play-template-heading">Elrendezés és modern skin (4 sablon)</h3>
+        <div id="play-template-picker" class="template-picker-grid"></div>
+      </article>
     </section>
 
     <section id="view-bridge" class="view-section" data-view="bridge" hidden>
@@ -253,6 +279,12 @@
       </form>
 
       <article class="surface-block">
+        <h3 id="settings-template-heading">Elrendezés és modern skin (4 sablon)</h3>
+        <p class="section-lead" id="settings-template-desc">Válassz a négy teljesen eltérő felületi stílus és elrendezés közül egyetlen érintéssel.</p>
+        <div id="settings-template-picker" class="template-picker-grid"></div>
+      </article>
+
+      <article class="surface-block">
         <h3 id="vault-settings-heading">PIN-trezor és biztonság</h3>
         <p class="section-lead" id="vault-settings-desc">A mentett ülések az aktív partner 4 jegyű PIN-kódjával titkosítva tárolódnak.</p>
         <div class="settings-actions">
@@ -270,9 +302,10 @@
 
   <nav class="bottom-nav" aria-label="Fő navigáció">
     <button type="button" class="nav-item is-active" data-nav="rooms" id="nav-rooms">Szobák</button>
-    <button type="button" class="nav-item" data-nav="bridge" id="nav-bridge">Páros Híd</button>
-    <button type="button" class="nav-item" data-nav="radar" id="nav-radar">Minta-radar</button>
-    <button type="button" class="nav-item" data-nav="settings" id="nav-settings">Beállítások</button>
+    <button type="button" class="nav-item" data-nav="play" id="nav-play">Játék</button>
+    <button type="button" class="nav-item" data-nav="bridge" id="nav-bridge">Híd</button>
+    <button type="button" class="nav-item" data-nav="radar" id="nav-radar">Radar</button>
+    <button type="button" class="nav-item" data-nav="settings" id="nav-settings">Beáll.</button>
   </nav>
 
   <dialog id="vault-pin-dialog" closedby="any" aria-labelledby="vault-dialog-title">

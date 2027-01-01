@@ -833,6 +833,77 @@ async function runGroup4() {
 
     return 'normalizeHelperMode + AES-GCM körút rendben';
   });
+
+  await runTest(group, 'Játékos Önfejlesztés: 4 modern skin, kvízek, 16 mezős SVG társasjáték, célok és tudástár', async () => {
+    const gameMod = await import(pathToFileURL(path.join(ROOT_DIR, 'public/src/packs/gameEngine.js')).href);
+    const boardMod = await import(pathToFileURL(path.join(ROOT_DIR, 'public/src/ui/gameBoardSvg.js')).href);
+    const cryptoMod = await import(pathToFileURL(path.join(ROOT_DIR, 'public/src/core/crypto.js')).href);
+
+    // 4 modern skin sablon + biztonságos fallback + CSS szabályok
+    assert(gameMod.SKIN_TEMPLATES.length === 4, `Pontosan 4 skin sablon kell, kapott: ${gameMod.SKIN_TEMPLATES.length}`);
+    assert(gameMod.normalizeTemplateId('bento') === 'bento', 'bento sablon normalizálása hibás.');
+    assert(gameMod.normalizeTemplateId('ismeretlen') === 'editorial', 'Ismeretlen sablon fallback nem editorial.');
+
+    const css = fs.readFileSync(path.join(ROOT_DIR, 'public/src/ui/styles.css'), 'utf8');
+    for (const tpl of ['playful', 'bento', 'zen']) {
+      assert(css.includes(`data-template="${tpl}"`), `Hiányzik a data-template="${tpl}" CSS skin!`);
+    }
+
+    // #setup= template körút
+    const setupHash = cryptoMod.encodeSetupFragment({ nameA: 'A', nameB: 'B', template: 'playful', lang: 'hu' });
+    const decSetup = cryptoMod.decodeSetupFragment(setupHash);
+    assert(decSetup.ok && decSetup.data?.template === 'playful', '#setup= template átadás sikertelen.');
+
+    // Kvíz, társasjáték kör + lap bónusz, célok és tudástár XP
+    let gs = gameMod.createInitialGameState();
+    assert(gameMod.QUIZ_PACKS.length === 4, '4 önismereti/páros kvíz csomag szükséges.');
+    assert(gameMod.BOARD_TILES.length === 16, '16 mezős társasjáték-tábla szükséges.');
+    assert(gameMod.KNOWLEDGE_CARDS.length >= 8, 'Legalább 8 tudáskártya szükséges.');
+
+    const qRes = gameMod.applyQuizCompletion(gs, 'partner_b', 'couple_sync', [0, 1, 2, 0]);
+    assert(qRes.scored.ok && qRes.scored.awardedXp > 0, 'Kvíz pontozás sikertelen.');
+    assert(qRes.newlyCompletedGoal === 'goal_first_quiz', 'Az első kvíz cél nem teljesült automatikusan.');
+    gs = qRes.state;
+
+    // Társasjáték dobás (partner_a + partner_b) és körbónusz (+50 XP)
+    const roll1 = gameMod.applyBoardRoll(gs, 'partner_a', () => 0.5); // 4-es dobás
+    assert(roll1.roll === 4 && roll1.newPos === 4, `Hibás dobás/pozíció: ${roll1.roll}/${roll1.newPos}`);
+    const doneTurn = gameMod.completePendingBoardTile(roll1.state);
+    assert(doneTurn.awardedXp > 0 && doneTurn.newlyCompletedGoal === 'goal_board_turn', 'Társasjáték kör jóváírás sikertelen.');
+    gs = doneTurn.state;
+
+    // Lap-bónusz ellenőrzés (14. mezőről +5 dobás -> 3. mező + lapCompleted)
+    gs.board.posB = 14;
+    const lapRoll = gameMod.applyBoardRoll(gs, 'partner_b', () => 0.7); // 5-ös dobás
+    assert(lapRoll.lapCompleted === true && lapRoll.state.board.laps === 1, 'Körbónusz nem aktiválódott.');
+    gs = gameMod.completePendingBoardTile(lapRoll.state).state;
+
+    // Tudáskártya + manuális cél + közös páros XP
+    const knowRes = gameMod.markKnowledgeCardRead(gs, 'partner_a', 'k_emk');
+    assert(knowRes.newlyRead && knowRes.awardedXp > 0, 'Tudáskártya olvasás XP sikertelen.');
+    gs = knowRes.state;
+    const goalRes = gameMod.completeGoal(gs, 'partner_b', 'goal_partner_appreciation');
+    assert(goalRes.completed && goalRes.awardedXp === 20, 'Manuális cél teljesítése sikertelen.');
+    gs = goalRes.state;
+
+    const sharedXp = gameMod.getSharedCoupleXp(gs);
+    assert(sharedXp >= 150, `Túl alacsony közös XP: ${sharedXp}`);
+    assert(gameMod.getLevelProgress(sharedXp).level >= 2, 'Szintlépés nem történt meg.');
+
+    // SVG társasjáték-tábla renderelés (azonos mezőn offset, 0 NaN, XSS escape)
+    const boardSvg = boardMod.renderCoupleBoardSvg({
+      posA: 4,
+      posB: 4,
+      activeProfile: 'partner_b',
+      nameA: '<A>',
+      nameB: 'B',
+      tiles: gameMod.BOARD_TILES
+    });
+    assert(boardSvg.includes('<svg') && !/NaN/i.test(boardSvg), 'Érvénytelen társasjáték SVG.');
+    assert(!boardSvg.includes('<A>'), 'XSS escape hiányzik a társasjáték SVG-ből.');
+
+    return `4 skin + 4 kvíz + 16 mezős SVG társasjáték + 6 cél + 8 tudáskártya rendben (sharedXp: ${sharedXp})`;
+  });
 }
 
 // ============================================================================
