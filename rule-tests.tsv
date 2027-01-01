@@ -1,0 +1,7 @@
+test_id	category	rule_ref	expected	status
+p0_1_zero_pii_no_secrets	security	P0-1	0 beégetett API-kulcs, 0 e-mail, 0 személyes név a forráskódban és doksikban	SIKERES
+p0_3_zero_cost_kill_switch_ci	security	P0-3	0 Ft stack, Fail-Closed KAIP_KILL_SWITCH első lépés és 40 karakteres SHA-pin a CI-ben	SIKERES
+p0_4_replay_guard_and_raw_purge	security	P0-4	doGet 405 tiltás, ts ±60 mp és nonce 180 mp replay-őr, rawInputs azonnali nullázása	SIKERES
+rt19_blocked_packages_absent	compliance	RT-19	Tiltott csomagok és nem engedélyezett fizetési SDK teljes hiánya a repóban	SIKERES
+product_core_adapters_play_web_billing_dual_helper_0pii	regression	v3.0	Play/Web Billing + 3 adapter + 4-állapotú AI + kettős 30 mp segítő mód + RT-20 0-PII átmegy	SIKERES
+zero_trust_vault_bak_purge_lock_order_ailetter_contract	regression	P0-1,P0-4,P0-5	Zero-Trust pkg vaultPush, .bak rawInputs nullázás, Lock->replay sorrend, aiLetter answers és local AI státusz	SIKERES
