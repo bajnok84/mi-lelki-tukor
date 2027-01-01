@@ -1,5 +1,13 @@
 package hu.mi.lelkitukor
 
+import android.Manifest
+import android.content.Intent
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +25,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,30 +47,41 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import java.io.IOException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-private val rooms = listOf("Villám-Tükör · 2 perc", "Mély Tükör · 5 perc", "Páros Híd", "Erőforrás Tükör", "Újrakezdés")
+private val rooms = listOf("Villám-Tükör", "Mély Tükör", "Páros Híd", "Erőforrás Tükör", "Konfliktus újrakezdés")
 private val quickMoments = listOf("Reggeli Csendelő", "6 mp-es ölelés", "Megértés Iránytű", "Élő Rezonancia")
 private val agents = listOf("Összhang", "Párkapcsolat", "Érzelem-fordító", "Mozaikcsalád")
-private val transparency = "MI-támogatás: ez nem orvosi eszköz, diagnózis vagy terápia. A válaszok önreflexiót segítenek."
+private val transparency = "AI-val készült tartalom · EU AI Act 50. cikk: MI-támogatás egyértelműen jelölve. Ez nem orvosi eszköz, diagnózis vagy terápia."
 
 @Composable
 fun MiApp(
     theme: MiTheme,
     onThemeChange: (MiTheme) -> Unit,
+    vaultStore: VaultStore,
+    vaultLockSignal: Int,
+    autoLock: AutoLock,
+    onAutoLockChange: (AutoLock) -> Unit,
+    mentorEngine: MentorEngine,
     onLocalMode: () -> Unit,
     onSignIn: ((Boolean) -> Unit) -> Unit,
     signInMessage: String = "",
@@ -99,12 +122,22 @@ fun MiApp(
                         )
                         showStudio -> ThemeStudio(theme, onThemeChange, onClose = { showStudio = false })
                         selectedRoom == "Páros Híd" -> BridgeRoomScreen(onBack = { selectedRoom = null })
+                        selectedRoom == "PIN-széf" -> VaultScreen(
+                            vaultStore,
+                            vaultLockSignal,
+                            autoLock,
+                            onAutoLockChange,
+                            onBack = {
+                                vaultStore.lock()
+                                selectedRoom = null
+                            },
+                        )
                         selectedRoom != null -> RoomScreen(selectedRoom!!, onBack = { selectedRoom = null })
                         else -> when (selectedTab) {
                             MiTab.Today -> TodayScreen(theme, onStudio = { showStudio = true }, onRoom = { selectedRoom = it })
                             MiTab.Journal -> JournalScreen()
                             MiTab.Together -> TogetherScreen()
-                            MiTab.Mentor -> MentorScreen()
+                            MiTab.Mentor -> MentorScreen(mentorEngine)
                         }
                     }
                 }
@@ -200,8 +233,9 @@ private fun TodayScreen(theme: MiTheme, onStudio: () -> Unit, onRoom: (String) -
                 row.forEach { label -> ActionCard(label, Modifier.weight(1f)) }
             }
         }
-        item { SectionTitle("Tükör-szobák · PIN-széf zárva") }
+        item { SectionTitle("Tükör-szobák") }
         items(rooms) { room -> ActionCard(room, Modifier.fillMaxWidth()) { onRoom(room) } }
+        item { ActionCard("Perzisztens PIN-széf", Modifier.fillMaxWidth()) { onRoom("PIN-széf") } }
         item { SectionTitle("Napi közös kérdés") }
         item { DailyQuestionCard() }
         item { SectionTitle("Mai mikro-lecke") }
@@ -231,7 +265,17 @@ private fun HelperCard() {
                 TextButton(onClick = { helper = "Lassíts le" }) { Text("Lassíts le · 4–4–6") }
                 TextButton(onClick = { helper = "Mondd ki most, nyugodtan" }) { Text("Mondd ki most, nyugodtan") }
             } else {
-                Text("$helper · $seconds mp")
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Canvas(Modifier.width(88.dp).height(88.dp)) {
+                        val sweep = 360f * seconds / 30f
+                        drawArc(Color(0xFFB85D3B), -90f, sweep, false, style = androidx.compose.ui.graphics.drawscope.Stroke(6.dp.toPx()))
+                        drawArc(Color(0xFF66836E), 90f, -sweep, false, style = androidx.compose.ui.graphics.drawscope.Stroke(6.dp.toPx()))
+                    }
+                    Column {
+                        Text("$helper · $seconds mp")
+                        Text("Két egymásra figyelő, 30 mp-es kör")
+                    }
+                }
                 if (helper == "Mondd ki most, nyugodtan") {
                     listOf("Amikor ez történik, azt érzem…", "Fontos lenne nekem…", "Meg tudnánk próbálni…").forEach { Text(it) }
                 }
@@ -263,10 +307,21 @@ private fun DailyQuestionCard() {
 
 @Composable
 private fun JournalScreen() {
-    var points by remember { mutableStateOf(listOf(42, 55, 37, 68)) }
+    val context = LocalContext.current
+    var points by remember { mutableStateOf(emptyList<Int>()) }
     var value by remember { mutableFloatStateOf(50f) }
     var trigger by remember { mutableStateOf("Mind") }
     var note by remember { mutableStateOf("") }
+    var exportMessage by remember { mutableStateOf("") }
+    val markdown = journalMarkdown(trigger, note, points)
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
+        if (uri != null) {
+            val stream = context.contentResolver.openOutputStream(uri)
+                ?: throw IOException("A kiválasztott naplófájl nem nyitható meg.")
+            stream.use { it.write(markdown.toByteArray(Charsets.UTF_8)) }
+            exportMessage = "A Markdown-napló mentése elkészült."
+        }
+    }
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text("Napló · Minta-radar", style = MaterialTheme.typography.headlineMedium) }
         item { ActionCard("90 mp-es idegrendszeri hullám-lecsendesítő · Indítás") }
@@ -274,12 +329,17 @@ private fun JournalScreen() {
             Card {
                 Column(Modifier.padding(16.dp)) {
                     Text("Érzelmi hőmérő", style = MaterialTheme.typography.titleLarge)
-                    Canvas(Modifier.fillMaxWidth().height(130.dp)) {
-                        val coords = temperatureGraph(points, size.width.toInt(), size.height.toInt())
-                        coords.zipWithNext().forEach { (from, to) ->
-                            drawLine(Color(0xFFB85D3B), Offset(from.first, from.second), Offset(to.first, to.second), strokeWidth = 4.dp.toPx())
+                    if (points.isEmpty()) {
+                        Text("Még nincs rögzített pont.")
+                    } else {
+                        Canvas(Modifier.fillMaxWidth().height(130.dp)) {
+                            val coords = temperatureGraph(points, size.width.toInt(), size.height.toInt())
+                            coords.zipWithNext().forEach { (from, to) ->
+                                drawLine(Color(0xFFB85D3B), Offset(from.first, from.second), Offset(to.first, to.second), strokeWidth = 4.dp.toPx())
+                            }
+                            coords.forEach { drawCircle(Color(0xFFB85D3B), 5.dp.toPx(), Offset(it.first, it.second)) }
                         }
-                        coords.forEach { drawCircle(Color(0xFFB85D3B), 5.dp.toPx(), Offset(it.first, it.second)) }
+                        if (points.size == 1) Text("Egy rögzített pont · a vonal két ponttól jelenik meg.")
                     }
                     Slider(value, { value = it })
                     Text("Most: ${value.toInt()} / 100 · ${points.size} bejegyzés")
@@ -294,14 +354,30 @@ private fun JournalScreen() {
             listOf("Mind", "Kapcsolat", "Család").forEach { TextButton(onClick = { trigger = it }) { Text(if (trigger == it) "• $it" else it) } }
         } }
         item { TextField(note, { note = it.take(1_200) }, Modifier.fillMaxWidth(), label = { Text("Naplóbejegyzés") }) }
-        item { OutlinedButton(onClick = {}) { Text("0-PII Markdown export") } }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { exportLauncher.launch("mi-naplo.md") }) { Text(".md mentése") }
+                OutlinedButton(onClick = {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/markdown"
+                        putExtra(Intent.EXTRA_SUBJECT, "MI-napló.md")
+                        putExtra(Intent.EXTRA_TEXT, markdown)
+                    }
+                    context.startActivity(Intent.createChooser(intent, "Napló megosztása"))
+                }) { Text("Megosztás") }
+            }
+            if (exportMessage.isNotBlank()) Text(exportMessage)
+        }
     }
 }
 
 @Composable
 private fun TogetherScreen() {
     var code by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Text("Páros", style = MaterialTheme.typography.headlineMedium)
         Text("Kapcsolódás helyi, meghívókódos szinkronnal.")
         TextField(code, { code = it.filter(Char::isLetterOrDigit).take(6) }, label = { Text("6 karakteres meghívókód") })
@@ -315,15 +391,73 @@ private fun TogetherScreen() {
 }
 
 @Composable
-private fun MentorScreen() {
+private fun MentorScreen(mentorEngine: MentorEngine) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var input by remember { mutableStateOf("") }
     var output by remember { mutableStateOf("Válassz egy segítőt vagy írd le, mi foglalkoztat.") }
+    var voiceStatus by remember { mutableStateOf("A billentyűzet mindig használható.") }
+    val recognizer = remember { mutableStateOf<SpeechRecognizer?>(null) }
+    val startRecognition = {
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+            voiceStatus = "A hangfelismerés nem érhető el; használd a billentyűzetet."
+        } else {
+            recognizer.value?.destroy()
+            val speech = SpeechRecognizer.createSpeechRecognizer(context)
+            recognizer.value = speech
+            speech.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {
+                    voiceStatus = "Hallgatlak…"
+                }
+                override fun onBeginningOfSpeech() = Unit
+                override fun onRmsChanged(rmsdB: Float) = Unit
+                override fun onBufferReceived(buffer: ByteArray?) = Unit
+                override fun onEndOfSpeech() = Unit
+                override fun onError(error: Int) {
+                    voiceStatus = "A diktálás nem sikerült; folytasd gépeléssel."
+                    recognizer.value?.destroy()
+                    recognizer.value = null
+                }
+                override fun onResults(results: Bundle?) {
+                    val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    if (!text.isNullOrBlank()) input = (input + " " + text).trim().take(MAX_USER_INPUT)
+                    voiceStatus = "Diktálás kész. Szükség esetén javítsd a szöveget."
+                    recognizer.value?.destroy()
+                    recognizer.value = null
+                }
+                override fun onPartialResults(partialResults: Bundle?) = Unit
+                override fun onEvent(eventType: Int, params: Bundle?) = Unit
+            })
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hu-HU")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "hu-HU")
+            }
+            speech.startListening(intent)
+        }
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startRecognition() else voiceStatus = "A mikrofonengedély megtagadva; gépelj a mezőbe."
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            recognizer.value?.cancel()
+            recognizer.value?.destroy()
+            recognizer.value = null
+        }
+    }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Mentor", style = MaterialTheme.typography.headlineMedium)
         TransparencyNotice()
         agents.forEach { agent -> ActionCard(agent, Modifier.fillMaxWidth()) { output = OfflineMentor().reflect(input) } }
         TextField(input, { input = it.take(MAX_USER_INPUT) }, Modifier.fillMaxWidth(), label = { Text("Amit most megosztanál") })
-        Button(onClick = { output = OfflineMentor().reflect(sanitizeForAi(input).untrustedInput) }) { Text("Helyi reflexió") }
+        OutlinedButton(onClick = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }) {
+            Text("Magyar diktálás · hu-HU")
+        }
+        Text(voiceStatus, style = MaterialTheme.typography.bodySmall)
+        Button(onClick = {
+            scope.launch { output = mentorEngine.reflect(input) }
+        }) { Text("Kétmodelles reflexió · helyi tartalék") }
         Text(output)
     }
 }
@@ -333,25 +467,36 @@ private fun RoomScreen(room: String, onBack: () -> Unit) {
     var input by remember { mutableStateOf("") }
     var before by remember { mutableIntStateOf(5) }
     var after by remember { mutableIntStateOf(5) }
+    var step by remember(room) { mutableIntStateOf(0) }
+    var reflection by remember { mutableStateOf("") }
+    val prompts = roomPrompts(room)
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Text("← Vissza") }
         Text(room, style = MaterialTheme.typography.headlineMedium)
         TransparencyNotice()
+        Text("${step + 1} / ${prompts.size} lépés · ${when (room) {
+            "Villám-Tükör" -> "2 perc"
+            "Mély Tükör" -> "5 perc"
+            else -> "saját tempó"
+        }}")
         Text("Hőmérő előtte: $before / 10")
         Slider(before.toFloat(), { before = it.toInt() }, valueRange = 1f..10f, steps = 8)
+        Text(prompts[step])
         TextField(input, { input = it.take(MAX_USER_INPUT) }, Modifier.fillMaxWidth(), label = { Text("A saját tempódban") })
         Button(onClick = {
             val raw = input.toCharArray()
+            input = ""
             try {
-                input = ""
-                OfflineMentor().reflect(String(raw))
+                reflection = synthesizeBridge(raw, CharArray(0)) { words, _ -> OfflineMentor().reflect(String(words)) }
             } finally {
                 raw.fill('\u0000')
             }
-        }) { Text("Helyi reflexió") }
+            if (step < prompts.lastIndex) step += 1
+        }) { Text(if (step == prompts.lastIndex) "Reflexió és lezárás" else "Mentés helyett tovább") }
+        if (reflection.isNotBlank()) Text(reflection)
         Text("Hőmérő utána: $after / 10")
         Slider(after.toFloat(), { after = it.toInt() }, valueRange = 1f..10f, steps = 8)
-        Text("Opcionális gyengéd visszakérdezés: legfeljebb egyszer lépésenként.")
+        Text("A válaszok csak ebben a szobában, a memóriában élnek; kilépéskor törlődnek.")
     }
 }
 
@@ -359,14 +504,22 @@ private fun RoomScreen(room: String, onBack: () -> Unit) {
 private fun BridgeRoomScreen(onBack: () -> Unit) {
     var answerA by remember { mutableStateOf("") }
     var answerB by remember { mutableStateOf("") }
+    var partnerBWriting by remember { mutableStateOf(false) }
     var complete by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Text("← Vissza") }
         Text("Páros Híd", style = MaterialTheme.typography.headlineMedium)
         TransparencyNotice()
-        Text("Privát takarófátyol · a válaszok közös összegzés után törlődnek.")
-        TextField(answerA, { answerA = it.take(MAX_USER_INPUT) }, Modifier.fillMaxWidth(), label = { Text("Partner A · privát válasz") })
-        TextField(answerB, { answerB = it.take(MAX_USER_INPUT) }, Modifier.fillMaxWidth(), label = { Text("Partner B · privát válasz") })
+        Text("Privát takarófátyol · csak az aktuális válaszadó mezője látható. A nyers válaszok azonnal törlődnek.")
+        if (!partnerBWriting && !complete) {
+            TextField(answerA, { answerA = it.take(MAX_USER_INPUT) }, Modifier.fillMaxWidth(), label = { Text("Partner A · privát válasz") })
+            Button(onClick = { partnerBWriting = true }, enabled = answerA.isNotBlank()) {
+                Text("Takarás · Partner B következik")
+            }
+        } else if (!complete) {
+            Text("Partner A válasza el van takarva.")
+            TextField(answerB, { answerB = it.take(MAX_USER_INPUT) }, Modifier.fillMaxWidth(), label = { Text("Partner B · privát válasz") })
+        }
         Button(onClick = {
             val rawA = answerA.toCharArray()
             val rawB = answerB.toCharArray()
@@ -379,13 +532,209 @@ private fun BridgeRoomScreen(onBack: () -> Unit) {
                 rawA.fill('\u0000')
                 rawB.fill('\u0000')
             }
-        }, enabled = answerA.isNotBlank() && answerB.isNotBlank()) {
+        }, enabled = partnerBWriting && answerA.isNotBlank() && answerB.isNotBlank() && !complete) {
             Text("Közös, helyi összegzés")
         }
         if (complete) {
             repeat(3) { index -> ActionCard(bridgeNextSteps[index]) }
         }
     }
+}
+
+@Composable
+private fun VaultScreen(
+    store: VaultStore,
+    lockSignal: Int,
+    autoLock: AutoLock,
+    onAutoLockChange: (AutoLock) -> Unit,
+    onBack: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var configured by remember { mutableStateOf(false) }
+    var unlocked by remember { mutableStateOf(false) }
+    var pin by remember { mutableStateOf("") }
+    var confirmation by remember { mutableStateOf("") }
+    var newPin by remember { mutableStateOf("") }
+    var contents by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("") }
+    var resetConfirmation by remember { mutableIntStateOf(0) }
+
+    androidx.compose.runtime.LaunchedEffect(store) { configured = store.isConfigured() }
+    androidx.compose.runtime.LaunchedEffect(lockSignal) {
+        if (lockSignal > 0) {
+            store.lock()
+            unlocked = false
+            pin = ""
+            confirmation = ""
+            newPin = ""
+            contents = ""
+            status = "A PIN-széf automatikusan zárolva."
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        TextButton(onClick = onBack) { Text("← Vissza") }
+        Text("PIN-széf", style = MaterialTheme.typography.headlineMedium)
+        Text("Négyjegyű PIN · PBKDF2-HMAC-SHA256 · 120 000 iteráció · AES-256-GCM · helyi DataStore")
+        if (!unlocked) {
+            PinTextField(pin, { pin = it; status = "" }, "Négyjegyű PIN")
+            if (!configured) {
+                PinTextField(confirmation, { confirmation = it }, "PIN megerősítése")
+                Button(onClick = {
+                    val first = pin.toCharArray()
+                    val second = confirmation.toCharArray()
+                    scope.launch {
+                        try {
+                            store.create(first, second)
+                            contents = store.unlock(first).orEmpty()
+                            configured = true
+                            unlocked = true
+                            status = "A titkosított PIN-széf létrejött."
+                        } catch (error: IllegalArgumentException) {
+                            status = error.message ?: "A PIN-széf beállítása nem sikerült."
+                        } catch (error: IOException) {
+                            status = "A helyi tárhely nem érhető el: ${error.message ?: "ismeretlen hiba"}"
+                        } finally {
+                            first.fill('\u0000')
+                            second.fill('\u0000')
+                            pin = ""
+                            confirmation = ""
+                        }
+                    }
+                }, enabled = pin.length == PIN_LENGTH && confirmation.length == PIN_LENGTH) {
+                    Text("Széf létrehozása")
+                }
+            } else {
+                Button(onClick = {
+                    val candidate = pin.toCharArray()
+                    scope.launch {
+                        try {
+                            val opened = store.unlock(candidate)
+                            if (opened == null) status = "Hibás PIN vagy sérült széf-adat."
+                            else {
+                                contents = opened
+                                unlocked = true
+                                status = "A széf feloldva."
+                            }
+                        } catch (error: IOException) {
+                            status = "A helyi tárhely nem érhető el: ${error.message ?: "ismeretlen hiba"}"
+                        } finally {
+                            candidate.fill('\u0000')
+                            pin = ""
+                        }
+                    }
+                }, enabled = pin.length == PIN_LENGTH) { Text("Feloldás") }
+            }
+        } else {
+            TextField(
+                contents,
+                { contents = it.take(4_000) },
+                Modifier.fillMaxWidth(),
+                label = { Text("Titkosított, helyi széfjegyzet") },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = {
+                    scope.launch {
+                        try {
+                            store.save(contents)
+                            status = "A jegyzet titkosítva elmentve."
+                        } catch (error: IOException) {
+                            status = "A helyi mentés nem sikerült: ${error.message ?: "ismeretlen hiba"}"
+                        } catch (error: IllegalStateException) {
+                            unlocked = false
+                            contents = ""
+                            status = error.message ?: "A PIN-széf zárolva van."
+                        }
+                    }
+                }) { Text("Titkosított mentés") }
+                OutlinedButton(onClick = {
+                    store.lock()
+                    unlocked = false
+                    contents = ""
+                    status = "A széf zárolva."
+                }) { Text("Azonnali zárolás") }
+            }
+            PinTextField(pin, { pin = it }, "Jelenlegi PIN a visszaállításhoz")
+            PinTextField(newPin, { newPin = it }, "Új PIN")
+            PinTextField(confirmation, { confirmation = it }, "Új PIN megerősítése")
+            OutlinedButton(
+                onClick = { resetConfirmation = 1 },
+                enabled = pin.length == PIN_LENGTH && newPin.length == PIN_LENGTH && confirmation.length == PIN_LENGTH,
+            ) { Text("PIN visszaállítása…") }
+        }
+        Text("Háttér-zárolás", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AutoLock.entries.forEach { option ->
+                TextButton(onClick = { onAutoLockChange(option) }) {
+                    Text("${if (autoLock == option) "✓ " else ""}${when (option) {
+                        AutoLock.Immediate -> "Azonnal"
+                        AutoLock.TwoMinutes -> "2 perc"
+                        AutoLock.FiveMinutes -> "5 perc"
+                    }}")
+                }
+            }
+        }
+        if (status.isNotBlank()) Text(status)
+    }
+
+    if (resetConfirmation == 1) {
+        AlertDialog(
+            onDismissRequest = { resetConfirmation = 0 },
+            title = { Text("PIN-visszaállítás – 1. megerősítés") },
+            text = { Text("A régi PIN-nel történő feloldás után a jegyzetek az új PIN-nel lesznek újratitkosítva.") },
+            confirmButton = { TextButton(onClick = { resetConfirmation = 2 }) { Text("Tovább") } },
+            dismissButton = { TextButton(onClick = { resetConfirmation = 0 }) { Text("Mégse") } },
+        )
+    } else if (resetConfirmation == 2) {
+        AlertDialog(
+            onDismissRequest = { resetConfirmation = 0 },
+            title = { Text("PIN-visszaállítás – végső megerősítés") },
+            text = { Text("Biztosan lecseréled a PIN-t? A mentett jegyzetek megmaradnak.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val current = pin.toCharArray()
+                    val replacement = newPin.toCharArray()
+                    val repeated = confirmation.toCharArray()
+                    scope.launch {
+                        try {
+                            store.reset(current, replacement, repeated)
+                            unlocked = false
+                            contents = ""
+                            status = "A PIN frissült. Az új PIN-nel oldd fel a széfet."
+                        } catch (error: IllegalArgumentException) {
+                            status = error.message ?: "A PIN-visszaállítás nem sikerült."
+                        } catch (error: IOException) {
+                            status = "A helyi mentés nem sikerült: ${error.message ?: "ismeretlen hiba"}"
+                        } finally {
+                            current.fill('\u0000')
+                            replacement.fill('\u0000')
+                            repeated.fill('\u0000')
+                            pin = ""
+                            newPin = ""
+                            confirmation = ""
+                            resetConfirmation = 0
+                        }
+                    }
+                }) { Text("Végleg megerősítem") }
+            },
+            dismissButton = { TextButton(onClick = { resetConfirmation = 0 }) { Text("Mégse") } },
+        )
+    }
+}
+
+@Composable
+private fun PinTextField(value: String, onValueChange: (String) -> Unit, label: String) {
+    TextField(
+        value = value,
+        onValueChange = { candidate -> onValueChange(candidate.filter(Char::isDigit).take(PIN_LENGTH)) },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(label) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+        singleLine = true,
+    )
 }
 
 @Composable

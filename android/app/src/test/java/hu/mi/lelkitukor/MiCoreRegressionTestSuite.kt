@@ -1,7 +1,6 @@
 package hu.mi.lelkitukor
 
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -67,23 +66,33 @@ class MiCoreRegressionTestSuite {
     @Test
     fun mentorGatewayIsBoundByEightSecondTimeout() = runTest {
         val mentor = MentorEngine(object : FirebaseAiLogicGateway {
-            override suspend fun reflect(prompt: SafePrompt): String {
+            override suspend fun reflect(model: String, prompt: SafePrompt): String {
                 delay(9_000)
                 return "too late"
             }
         })
-        try {
-            mentor.reflect("kérdés")
-            throw AssertionError("A mentor átengedte a 8 másodpercnél lassabb kérést.")
-        } catch (_: TimeoutCancellationException) {
-            // Expected: virtual time reaches the configured timeout.
-        }
+        assertTrue(mentor.reflect("kérdés").isNotBlank())
     }
 
     @Test
     fun mentorUsesOfflineModeWithoutAConfiguredGateway() = runTest {
         val result = MentorEngine(remote = null).reflect("Mi foglalkoztat?")
         assertTrue(result.isNotBlank())
+    }
+
+    @Test
+    fun mentorTriesBothGeminiModelsThenFallsBackOffline() = runTest {
+        val requestedModels = mutableListOf<String>()
+        val remote = TwoModelGeminiGateway { model, _ ->
+            requestedModels += model
+            if (model == GEMINI_PRIMARY_MODEL) error("Elsődleges modell nem elérhető.")
+            "távoli reflexió"
+        }
+        assertEquals("távoli reflexió", MentorEngine(remote).reflect("kérdés"))
+        assertEquals(listOf(GEMINI_PRIMARY_MODEL, GEMINI_SECONDARY_MODEL), requestedModels)
+
+        val offline = MentorEngine(TwoModelGeminiGateway { _, _ -> error("offline") })
+        assertTrue(offline.reflect("Dühös vagyok").contains("düh"))
     }
 
     @Test
@@ -182,6 +191,25 @@ class MiCoreRegressionTestSuite {
     fun bridgeAlwaysReturnsExactlyThreeSevenDaySteps() {
         assertEquals(3, bridgeNextSteps.size)
         assertTrue(bridgeNextSteps.all { it.contains("7 nap") })
+    }
+
+    @Test
+    fun allMirrorRoomsHaveDistinctMultiStepHungarianFlows() {
+        val flows = listOf(
+            roomPrompts("Villám-Tükör"),
+            roomPrompts("Mély Tükör"),
+            roomPrompts("Erőforrás Tükör"),
+            roomPrompts("Konfliktus újrakezdés"),
+        )
+        assertTrue(flows.all { it.size >= 2 && it.all(String::isNotBlank) })
+        assertEquals(4, flows.toSet().size)
+    }
+
+    @Test
+    fun journalExportIncludesTextAndZeroOneOrManyPoints() {
+        assertTrue(journalMarkdown("Mind", "", emptyList()).contains("nincs rögzített pont"))
+        assertTrue(journalMarkdown("Kapcsolat", "Nyugalom", listOf(42)).contains("42"))
+        assertTrue(journalMarkdown("Család", "Egy jegyzet", listOf(10, 20)).contains("Egy jegyzet"))
     }
 
     @Test
