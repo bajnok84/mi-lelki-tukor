@@ -22,6 +22,7 @@ jobs:
         working-directory: android
     steps:
       - name: Fail-Closed KAIP_KILL_SWITCH őr
+        working-directory: ${{ runner.temp }}
         shell: bash
         env:
           KILL_VAR: ${{ vars.KAIP_KILL_SWITCH }}
