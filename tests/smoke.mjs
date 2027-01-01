@@ -854,13 +854,14 @@ async function runGroup4() {
     const decSetup = cryptoMod.decodeSetupFragment(setupHash);
     assert(decSetup.ok && decSetup.data?.template === 'playful', '#setup= template átadás sikertelen.');
 
-    // Kvíz, társasjáték kör + lap bónusz, célok és tudástár XP
+    // Kvíz (6 db), páros kihíváspakli (12 db), társasjáték (16 mező), egyéni célok és tudástár (10 db)
     let gs = gameMod.createInitialGameState();
-    assert(gameMod.QUIZ_PACKS.length === 4, '4 önismereti/páros kvíz csomag szükséges.');
+    assert(gameMod.QUIZ_PACKS.length === 6, `6 önismereti/páros kvíz csomag szükséges, kapott: ${gameMod.QUIZ_PACKS.length}`);
+    assert(gameMod.COUPLE_CHALLENGES.length === 12, `12 páros kihíváskártya szükséges, kapott: ${gameMod.COUPLE_CHALLENGES.length}`);
     assert(gameMod.BOARD_TILES.length === 16, '16 mezős társasjáték-tábla szükséges.');
-    assert(gameMod.KNOWLEDGE_CARDS.length >= 8, 'Legalább 8 tudáskártya szükséges.');
+    assert(gameMod.KNOWLEDGE_CARDS.length === 10, `10 tudáskártya szükséges, kapott: ${gameMod.KNOWLEDGE_CARDS.length}`);
 
-    const qRes = gameMod.applyQuizCompletion(gs, 'partner_b', 'couple_sync', [0, 1, 2, 0]);
+    const qRes = gameMod.applyQuizCompletion(gs, 'partner_b', 'trust_repair', [0, 1, 2, 0]);
     assert(qRes.scored.ok && qRes.scored.awardedXp > 0, 'Kvíz pontozás sikertelen.');
     assert(qRes.newlyCompletedGoal === 'goal_first_quiz', 'Az első kvíz cél nem teljesült automatikusan.');
     gs = qRes.state;
@@ -878,8 +879,24 @@ async function runGroup4() {
     assert(lapRoll.lapCompleted === true && lapRoll.state.board.laps === 1, 'Körbónusz nem aktiválódott.');
     gs = gameMod.completePendingBoardTile(lapRoll.state).state;
 
+    // 12 kártyás Páros Kihívás-pakli húzás + teljesítés
+    const chDraw = gameMod.drawNextCoupleChallenge(gs, () => 0.25);
+    assert(chDraw.challenge && chDraw.challenge.id !== 'ch_1', 'Új páros kihíváskártya húzása sikertelen.');
+    const chDone = gameMod.completeActiveCoupleChallenge(chDraw.state, 'partner_a');
+    assert(chDone.awardedXp > 0 && chDone.state.completedChallenges.includes(chDraw.challenge.id), 'Páros kihívás jóváírása sikertelen.');
+    gs = chDone.state;
+
+    // Saját közös cél hozzáadása, teljesítése és törlése
+    const cgAdd = gameMod.addCustomGoal(gs, 'partner_b', 'Pénteki közös főzés', 35);
+    assert(cgAdd.ok && cgAdd.goal && cgAdd.goal.xp === 35, 'Saját cél létrehozása sikertelen.');
+    const cgDone = gameMod.completeCustomGoal(cgAdd.state, 'partner_a', cgAdd.goal.id);
+    assert(cgDone.completed && cgDone.awardedXp === 35, 'Saját cél teljesítése sikertelen.');
+    const cgDel = gameMod.deleteCustomGoal(cgDone.state, cgAdd.goal.id);
+    assert(cgDel.deleted && cgDel.state.customGoals.length === 0, 'Saját cél törlése sikertelen.');
+    gs = cgDel.state;
+
     // Tudáskártya + manuális cél + közös páros XP
-    const knowRes = gameMod.markKnowledgeCardRead(gs, 'partner_a', 'k_emk');
+    const knowRes = gameMod.markKnowledgeCardRead(gs, 'partner_a', 'k_active_listening');
     assert(knowRes.newlyRead && knowRes.awardedXp > 0, 'Tudáskártya olvasás XP sikertelen.');
     gs = knowRes.state;
     const goalRes = gameMod.completeGoal(gs, 'partner_b', 'goal_partner_appreciation');
@@ -887,10 +904,10 @@ async function runGroup4() {
     gs = goalRes.state;
 
     const sharedXp = gameMod.getSharedCoupleXp(gs);
-    assert(sharedXp >= 150, `Túl alacsony közös XP: ${sharedXp}`);
-    assert(gameMod.getLevelProgress(sharedXp).level >= 2, 'Szintlépés nem történt meg.');
+    assert(sharedXp >= 200, `Túl alacsony közös XP: ${sharedXp}`);
+    assert(gameMod.getLevelProgress(sharedXp).level >= 3, 'Szintlépés nem történt meg.');
 
-    // SVG társasjáték-tábla renderelés (azonos mezőn offset, 0 NaN, XSS escape)
+    // SVG társasjáték-tábla és dobókocka renderelés (0 NaN, XSS escape)
     const boardSvg = boardMod.renderCoupleBoardSvg({
       posA: 4,
       posB: 4,
@@ -901,8 +918,10 @@ async function runGroup4() {
     });
     assert(boardSvg.includes('<svg') && !/NaN/i.test(boardSvg), 'Érvénytelen társasjáték SVG.');
     assert(!boardSvg.includes('<A>'), 'XSS escape hiányzik a társasjáték SVG-ből.');
+    const diceSvg = boardMod.renderDiceSvg(5);
+    assert(diceSvg.includes('<svg') && (diceSvg.match(/<circle /g) || []).length === 5, 'Érvénytelen dobókocka SVG.');
 
-    return `4 skin + 4 kvíz + 16 mezős SVG társasjáték + 6 cél + 8 tudáskártya rendben (sharedXp: ${sharedXp})`;
+    return `4 skin + 6 kvíz + 12 kihívás + 16 mezős SVG tábla & kocka + saját célok + 10 tudáskártya rendben (sharedXp: ${sharedXp})`;
   });
 }
 

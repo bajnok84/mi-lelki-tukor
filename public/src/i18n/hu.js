@@ -584,6 +584,122 @@ export const hu = {
             ]
           }
         }
+      },
+      daily_rituals: {
+        title: 'Napi rituálék és közös ritmus',
+        desc: 'Hogyan tartsátok meg a közelséget sűrű hétköznapokon is apró, jóleső szokásokkal.',
+        questions: {
+          dr_1: {
+            prompt: 'Hogyan szereted a legjobban indítani a közös reggeleket?',
+            options: [
+              'Egy rövid közös kávéval vagy teával még a rohanás előtt.',
+              'Egy meleg öleléssel és bátorító búcsúszóval az ajtóban.',
+              'Csendes készülődéssel, majd egy kedves délelőtti üzenettel.'
+            ],
+            insights: [
+              'A nap eleji 5 perces közös csend egész napra stabil alapot ad.',
+              'A tudatos elköszönés apró, mégis meglepően erős kapcsolati horgony.',
+              'A nyugodt reggeli tér és a napközbeni jelzés egyszerre tiszteli az önállóságot és a kötődést.'
+            ]
+          },
+          dr_2: {
+            prompt: 'Amikor mindketten hulla fáradtak vagytok este, mi működik a legjobban?',
+            options: [
+              'Összebújva nézni valamit könnyedén, komoly témák nélkül.',
+              '10 percben megosztani, mi volt ma nehéz, aztán pihenni.',
+              'Előre megbeszélni, hogy ma korai, csendes feltöltődős estét tartunk.'
+            ],
+            insights: [
+              'A közös pihenés nyomás nélkül is töltekezés a kapcsolatnak.',
+              'A rövid napi lezárás megakadályozza, hogy felgyűljenek a ki nem mondott dolgok.',
+              'A fáradtság nyílt jelzése megelőzi a félreértéseket.'
+            ]
+          },
+          dr_3: {
+            prompt: 'Mi tesz igazán emlékezetessé egy közös hétvégét?',
+            options: [
+              'Ha legalább egy félnap teljesen spontán, kötöttségek nélkül telik.',
+              'Ha előre kitalálunk egy közös élményt, amit már pénteken várunk.',
+              'Ha marad idő közös programra és külön pihenésre is.'
+            ],
+            insights: [
+              'A játékos spontaneitás friss levegőt visz a hétköznapi rutinba.',
+              'A közös várakozás maga is örömforrás — már a tervezés összeköt.',
+              'Az együtt töltött idő és az énidő egyensúlya hosszú távon tartja élénken a vágyat.'
+            ]
+          },
+          dr_4: {
+            prompt: 'Melyik játékos szokást próbálnátok ki már ezen a héten?',
+            options: [
+              'Heti egyszer húzni 1 közös páros kihívás-kártyát.',
+              'Minden vasárnap 10 perces „Mi volt jó a héten?” visszatekintés.',
+              'Egy közös, telefonmentes esti séta beszélgetéssel.'
+            ],
+            insights: [
+              'A játékosság az egyik legerősebb ellenszere a hétköznapi szürkeségnek.',
+              'A heti rendszeres hangolódás megelőzi a nagyobb feszültségek felgyűlését.',
+              'Séta közben egymás mellett haladva sokkal könnyebb őszintén beszélgetni.'
+            ]
+          }
+        }
+      },
+      trust_repair: {
+        title: 'Bizalom, biztonság és újrakezdés',
+        desc: 'Erősítsd a lelki biztonságot: ígéretek, bizonytalanság kezelése és tiszta bocsánatkérés.',
+        questions: {
+          tr_1: {
+            prompt: 'Elfelejtettél egy apró dolgot, amit megígértél a párodnak. Mi építi vissza leggyorsabban a bizalmat?',
+            options: [
+              '„Igazad van, elnéztem — sajnálom, és most rögtön beírom, mikor pótolom.”',
+              '„Annyi dolgom volt, nem is értem, miért csinálsz ebből ügyet.”',
+              'Remélem, hogy nem veszi észre, és nem hozom szóba.'
+            ],
+            insights: [
+              'A kifogásmentes felelősségvállalás és a konkrét jóvátétel még erősebbé teszi a bizalmat.',
+              'A védekezés elbagatellizálja a másik csalódottságát, így elhúzódik a feszültség.',
+              'A hallgatás bizonytalanságot szül — az őszinteség sokkal gyorsabban gyógyít.'
+            ]
+          },
+          tr_2: {
+            prompt: 'Hirtelen elbizonytalanodsz vagy féltékenység fut át rajtad. Mi a legtisztább lépés?',
+            options: [
+              'Számonkérem és faggatom, amíg meg nem nyugszom.',
+              '„Most kicsit elbizonytalanodtam, és jól esne egy kis megerősítés tőled.”',
+              'Hűvösen elzárkózom, hátha magától rájön.'
+            ],
+            insights: [
+              'A számonkérés falat húz, még akkor is, ha valójában csak közelségre vágysz.',
+              'A sebezhető, őszinte kérés azonnal felébreszti a párodban a gondoskodást.',
+              'A néma távolságtartásból a másik gyakran haragot olvas ki, nem sebezhetőséget.'
+            ]
+          },
+          tr_3: {
+            prompt: 'Mi tesz igazán hitelessé egy bocsánatkérést egy nehezebb vita után?',
+            options: [
+              '„Bocsánat, de te is provokáltál.”',
+              '„Jól van, sajnálom, felejtsük el.”',
+              '„Sajnálom, hogy megbántottalak ezzel — legközelebb megállok előbb és nyugodtabban szólok.”'
+            ],
+            insights: [
+              'A „de” szócska általában eltörli az előtte elhangzott bocsánatkérést.',
+              'A gyors lezárás nem ad teret a megértésnek.',
+              'A valódi bocsánatkérés elismeri a hatást és mutat egy új, biztonságosabb utat.'
+            ]
+          },
+          tr_4: {
+            prompt: 'Mitől érzed hosszú távon biztonságban magad a kapcsolatban?',
+            options: [
+              'Attól, hogy a nehéz témákat is meg lehet beszélni anélkül, hogy egymás ellen fordulnánk.',
+              'Attól, ha soha egyetlen nézeteltérésünk sincs.',
+              'Attól, ha mindenben pontosan ugyanazt gondoljuk.'
+            ],
+            insights: [
+              'A valódi lelki biztonság az, amikor a különbségekből is közös megoldást tudtok építeni.',
+              'A konfliktusmentesség illúzió — a jó javítási kultúra a valódi védőháló.',
+              'Két különböző nézőpont gazdagítja a kapcsolatot, ha kölcsönös tisztelet kíséri.'
+            ]
+          }
+        }
       }
     },
     boardUi: {
@@ -742,7 +858,65 @@ export const hu = {
           'Ha a párod tesz egy békülő gesztust, fogadd el, ne told el büszkeségből.',
           'Zárjátok a beszélgetést 1 apró, következő 24 órás vállalással.'
         ]
+      },
+      k_active_listening: {
+        title: 'Aktív hallgatás 3 kulcsa',
+        summary: 'Amikor a párod beszél, gyakran nem azonnali tanácsra vágyik, hanem arra az élményre, hogy valóban érted őt.',
+        steps: [
+          'Tedd le a telefont és fordulj felé teljes figyelemmel 3 percre.',
+          'Tükrözd vissza röviden: „Ha jól értem, most azért feszít ez, mert...”',
+          'Kérdezd meg: „Most inkább meghallgatásra vágysz, vagy ötleteljünk együtt?”'
+        ]
+      },
+      k_shared_vision: {
+        title: 'Közös álmok és jövőkép',
+        summary: 'A hétköznapi teendők mellett a közös jövőbeli célok tartják élénken a lelkesedést és az összetartozást.',
+        steps: [
+          'Írjatok fel 3 apró közös élményt, amit még idén át szeretnétek élni.',
+          'Válasszatok ki 1-et és vegyétek fel a Saját közös célok közé.',
+          'Ünnepeljétek meg közösen, amikor kipipáljátok!'
+        ]
       }
+    },
+    challenges: {
+      heading: 'Mai Páros Kihívás-kártya',
+      subtitle: 'Húzzatok egy játékos közös feladatot 1 érintéssel, és gyűjtsetek bónusz páros pontot!',
+      drawBtn: 'Új kártya húzása',
+      completeBtn: 'Teljesítettük',
+      completedLabel: 'Teljesített kihívások',
+      cards: {
+        ch_1: { title: '5 perces hálakör', body: 'Mondjatok felváltva 2-2 dolgot, amiért ma különösen örültetek egymásnak.' },
+        ch_2: { title: 'Közös kedvenc emlék', body: 'Idézzétek fel az egyik legviccesebb vagy legmelegebb közös pillanatotokat 2 percben!' },
+        ch_3: { title: 'Zene-ajánló kihívás', body: 'Küldjetek egymásnak 1-1 dalt, ami rólatok vagy a mai hangulatotokról szól, és hallgassátok meg együtt.' },
+        ch_4: { title: '20 másodperces csendes ölelés', body: 'Kapcsoljátok ki 20 másodpercre a rohanást egy nyugodt, hosszú öleléssel és lassú kifújással.' },
+        ch_5: { title: 'Titkos elismerés', body: 'Írj a párodnak egy rövid, őszinte dicséretet arról, mit becsülsz benne a legjobban ezen a héten.' },
+        ch_6: { title: 'Szerepcsere-kérdés', body: 'Tippeld meg: mit választana a párod, ha ma este bármit csinálhatnátok 1 óráig?' },
+        ch_7: { title: 'Mini randi-tervező', body: 'Találjatok ki 3 perc alatt egy 0 Ft-os vagy apró költségű közös hétvégi programot!' },
+        ch_8: { title: 'Telefonmentes 30 perc', body: 'Tegyétek félre mindkét telefont 30 percre közös tea, főzés vagy beszélgetés mellé.' },
+        ch_9: { title: 'Kívánság-csere', body: 'Mindketten mondjatok 1 apró, könnyen teljesíthető kérést a következő 48 órára.' },
+        ch_10: { title: 'Erősség-tükör', body: 'Mondd el a párodnak egy helyzetet az elmúlt hónapból, amikor nagyon büszke voltál rá.' },
+        ch_11: { title: 'Nevetés-kihívás', body: 'Oszd meg a legutóbbi apró bakidat vagy vicces sztoridat, amin ma már jóízűen lehet nevetni.' },
+        ch_12: { title: 'Közös havi cél kitűzése', body: 'Válasszatok egy közös célt a következő 30 napra, és rögzítsétek a Saját céloknál!' }
+      }
+    },
+    customGoalsUi: {
+      heading: 'Saját közös és egyéni célok',
+      subtitle: 'Adj hozzá saját elérendő célokat (pl. közös séta, heti randi, napi nyugalom) választott pontértékkel.',
+      placeholder: 'Pl. Péntek este közös főzés telefon nélkül...',
+      xpLabel: 'Pontérték',
+      addBtn: 'Cél hozzáadása',
+      emptyText: 'Még nincs saját célod — adj hozzá egyet felül, és gyűjtsetek pontokat!',
+      doneBadge: 'Teljesítve',
+      deleteBtn: 'Törlés'
     }
+  },
+
+  homeHero: {
+    greetingPrefix: 'Üdv újra',
+    subtitle: 'Válassz egy nyugodt önismereti szobát, vagy ugorj be a játékos kvízekbe és páros társasjátékba.',
+    quickFlashBtn: 'Villám-Tükör indítása',
+    quickPlayBtn: 'Játék és Kvízek',
+    skinBtnLabel: 'Skin váltása',
+    stepsUnit: 'lépés'
   }
 };

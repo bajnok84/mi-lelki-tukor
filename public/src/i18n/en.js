@@ -584,6 +584,122 @@ export const en = {
             ]
           }
         }
+      },
+      daily_rituals: {
+        title: 'Daily Rituals and Shared Rhythm',
+        desc: 'Keep closeness alive even during busy weeks through small, energizing habits.',
+        questions: {
+          dr_1: {
+            prompt: 'How do you love starting shared mornings most?',
+            options: [
+              'A brief coffee or tea together before the daily rush begins.',
+              'A warm hug and encouraging goodbye at the door.',
+              'Quiet space to get ready, followed by a thoughtful mid-morning text.'
+            ],
+            insights: [
+              'Five quiet minutes together at the start of the day anchors the entire day.',
+              'An intentional goodbye is a tiny yet remarkably strong relationship anchor.',
+              'Morning space paired with a daytime check-in honors both autonomy and bonding.'
+            ]
+          },
+          dr_2: {
+            prompt: 'When you are both completely exhausted in the evening, what works best?',
+            options: [
+              'Cuddling up to watch something light with zero heavy topics.',
+              'Spending 10 minutes sharing what felt hard today, then resting.',
+              'Agreeing early that tonight is a quiet, low-energy recharge night.'
+            ],
+            insights: [
+              'Pressure-free rest side by side still nourishes the relationship.',
+              'A short evening check-in stops unspoken stress from stacking up.',
+              'Naming exhaustion openly prevents unnecessary misunderstandings.'
+            ]
+          },
+          dr_3: {
+            prompt: 'What makes a shared weekend truly memorable for you?',
+            options: [
+              'Having at least half a day completely spontaneous and unscheduled.',
+              'Planning one fun experience in advance that we both look forward to.',
+              'Balancing shared quality time with a pocket of personal recharge time.'
+            ],
+            insights: [
+              'Playful spontaneity brings fresh air into everyday routines.',
+              'Shared anticipation is joy in itself — planning together already connects you.',
+              'Balancing togetherness and personal space keeps energy vibrant long-term.'
+            ]
+          },
+          dr_4: {
+            prompt: 'Which playful habit would you love to try this week?',
+            options: [
+              'Drawing 1 shared couple challenge card together each week.',
+              'A 10-minute Sunday check-in: "What felt great this week?"',
+              'One phone-free evening walk together just to talk.'
+            ],
+            insights: [
+              'Playfulness is one of the strongest antidotes to routine fatigue.',
+              'A weekly tune-up catches tiny tensions before they grow.',
+              'Walking side by side makes honest conversation feel effortless.'
+            ]
+          }
+        }
+      },
+      trust_repair: {
+        title: 'Trust, Safety and Fresh Starts',
+        desc: 'Build emotional safety through kept promises, calm reassurance, and genuine repair.',
+        questions: {
+          tr_1: {
+            prompt: 'You forgot a small promise you made to your partner. What rebuilds trust fastest?',
+            options: [
+              '"You are right, I dropped the ball — I am sorry, and here is when I will make it right."',
+              '"I had so much going on, I do not know why this is such a big deal."',
+              'Hope they do not notice and avoid mentioning it.'
+            ],
+            insights: [
+              'Excuse-free ownership paired with follow-through often leaves trust even stronger.',
+              'Defensiveness minimizes disappointment and stretches out the tension.',
+              'Silence breeds uncertainty — simple honesty heals much faster.'
+            ]
+          },
+          tr_2: {
+            prompt: 'A sudden wave of insecurity or jealousy hits you. What is the clearest move?',
+            options: [
+              'Interrogate and push until I feel reassured.',
+              '"I am feeling a little insecure right now and could really use some reassurance from you."',
+              'Go cold and distant, hoping they guess what is wrong.'
+            ],
+            insights: [
+              'Interrogation builds walls even when your real wish is closeness.',
+              'A vulnerable, honest request invites warmth and care right away.',
+              'Cold distance often reads as anger rather than hurt.'
+            ]
+          },
+          tr_3: {
+            prompt: 'What makes an apology truly land after a tough argument?',
+            options: [
+              '"I am sorry, but you provoked me too."',
+              '"Fine, I am sorry, let us just forget it."',
+              '"I am sorry that hurt you — next time I will pause first and speak more calmly."'
+            ],
+            insights: [
+              'Adding "but" usually erases the apology that came before it.',
+              'Rushing past the moment leaves feelings unheard.',
+              'A real apology owns the impact and points to a safer next step.'
+            ]
+          },
+          tr_4: {
+            prompt: 'What creates the deepest long-term emotional safety for you?',
+            options: [
+              'Knowing we can talk through tough topics without turning against each other.',
+              'Never having a single disagreement.',
+              'Always holding the exact same opinion on everything.'
+            ],
+            insights: [
+              'True emotional safety means turning differences into teamwork.',
+              'Zero conflict is a myth — a strong repair culture is the real safety net.',
+              'Two distinct perspectives enrich a couple when met with mutual respect.'
+            ]
+          }
+        }
       }
     },
     boardUi: {
@@ -742,7 +858,65 @@ export const en = {
           'When your partner offers a small peace gesture, accept it rather than pushing it away.',
           'Close with 1 tiny shared step for the next 24 hours.'
         ]
+      },
+      k_active_listening: {
+        title: '3 Keys of Active Listening',
+        summary: 'When your partner opens up, they often want to feel truly heard before hearing solutions.',
+        steps: [
+          'Set phones aside and give 3 minutes of undivided presence.',
+          'Reflect back briefly: "If I hear you right, what feels heavy here is..."',
+          'Ask: "Would you like me to just listen right now, or brainstorm together?"'
+        ]
+      },
+      k_shared_vision: {
+        title: 'Shared Dreams and Vision',
+        summary: 'Beyond daily chores, shared future milestones keep warmth, teamwork, and excitement alive.',
+        steps: [
+          'List 3 small shared experiences you both want to enjoy this year.',
+          'Pick 1 and add it to your Custom Shared Goals.',
+          'Celebrate together when you check it off.'
+        ]
       }
+    },
+    challenges: {
+      heading: 'Daily Couple Challenge Card',
+      subtitle: 'Draw a playful shared activity with one tap and earn bonus couple points together.',
+      drawBtn: 'Draw new card',
+      completeBtn: 'We completed it',
+      completedLabel: 'Completed challenges',
+      cards: {
+        ch_1: { title: '5-Minute Gratitude Round', body: 'Take turns sharing 2 small things you appreciated about each other today.' },
+        ch_2: { title: 'Favorite Shared Memory', body: 'Relive one of your funniest or warmest shared moments together in 2 minutes.' },
+        ch_3: { title: 'Song Exchange', body: 'Send each other 1 song that reminds you of us or today’s mood and listen together.' },
+        ch_4: { title: '20-Second Quiet Hug', body: 'Pause the daily rush for a calm 20-second hug and one slow shared exhale.' },
+        ch_5: { title: 'Secret Compliment', body: 'Send your partner one specific, genuine compliment about what you admired in them this week.' },
+        ch_6: { title: 'Perspective Guess', body: 'Guess what your partner would pick if you had 1 completely free hour tonight.' },
+        ch_7: { title: 'Mini Date Planner', body: 'Take 3 minutes to invent a fun, zero-cost or simple weekend plan together.' },
+        ch_8: { title: '30 Phone-Free Minutes', body: 'Put both phones away for 30 minutes over tea, cooking, or relaxed conversation.' },
+        ch_9: { title: 'Wish Swap', body: 'Each share 1 small, easy-to-grant wish for the next 48 hours.' },
+        ch_10: { title: 'Strength Mirror', body: 'Tell your partner about one moment in the last month when you felt genuinely proud of them.' },
+        ch_11: { title: 'Laugh Challenge', body: 'Share a recent harmless blunder or funny story you can both laugh about today.' },
+        ch_12: { title: 'Pick a Monthly Goal', body: 'Choose one exciting shared goal for the next 30 days and add it to Custom Goals.' }
+      }
+    },
+    customGoalsUi: {
+      heading: 'Custom Shared and Personal Goals',
+      subtitle: 'Add your own achievable goals (such as a weekly walk, date night, or calm pause) with chosen XP.',
+      placeholder: 'Example: Friday evening cooking together without phones...',
+      xpLabel: 'Points',
+      addBtn: 'Add goal',
+      emptyText: 'No custom goals yet — add your first one above and earn points together.',
+      doneBadge: 'Completed',
+      deleteBtn: 'Delete'
     }
+  },
+
+  homeHero: {
+    greetingPrefix: 'Welcome back',
+    subtitle: 'Pick a calm reflection room or jump into playful quizzes and your shared couple board game.',
+    quickFlashBtn: 'Start Flash Mirror',
+    quickPlayBtn: 'Play and Quizzes',
+    skinBtnLabel: 'Switch skin',
+    stepsUnit: 'steps'
   }
 };

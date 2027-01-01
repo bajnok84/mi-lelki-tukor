@@ -1,6 +1,7 @@
 /**
- * Önismereti kvíz-, cél-, társasjáték-, tudástár- és 4-sablonos megjelenés-motor
- * MI - a lelki tükör v3.2 kiegészítés (0-PII, 0 Ft, build-mentes ES modul).
+ * Önismereti kvíz-, cél-, egyedi cél-, páros kihíváspakli-, társasjáték-, tudástár-
+ * és 4-sablonos megjelenés-motor — MI - a lelki tükör v3.3 Prémium Kiadás
+ * (0-PII, 0 Ft, build-mentes ES modul).
  */
 
 export const SKIN_TEMPLATES = Object.freeze([
@@ -112,7 +113,50 @@ export const QUIZ_PACKS = Object.freeze([
       { id: 'cs_3', points: [15, 15, 15] },
       { id: 'cs_4', points: [15, 15, 15] }
     ]
+  },
+  {
+    id: 'daily_rituals',
+    category: 'couple',
+    rewardXp: 30,
+    questionXp: 15,
+    titleKey: 'play.quizzes.daily_rituals.title',
+    descKey: 'play.quizzes.daily_rituals.desc',
+    questions: [
+      { id: 'dr_1', points: [15, 15, 15] },
+      { id: 'dr_2', points: [15, 15, 15] },
+      { id: 'dr_3', points: [15, 15, 15] },
+      { id: 'dr_4', points: [15, 15, 15] }
+    ]
+  },
+  {
+    id: 'trust_repair',
+    category: 'communication',
+    rewardXp: 35,
+    questionXp: 15,
+    titleKey: 'play.quizzes.trust_repair.title',
+    descKey: 'play.quizzes.trust_repair.desc',
+    questions: [
+      { id: 'tr_1', bestIndex: 0, points: [20, 12, 12] },
+      { id: 'tr_2', bestIndex: 1, points: [12, 20, 12] },
+      { id: 'tr_3', bestIndex: 2, points: [12, 12, 20] },
+      { id: 'tr_4', bestIndex: 0, points: [20, 14, 12] }
+    ]
   }
+]);
+
+export const COUPLE_CHALLENGES = Object.freeze([
+  { id: 'ch_1', xp: 20, category: 'connection' },
+  { id: 'ch_2', xp: 20, category: 'communication' },
+  { id: 'ch_3', xp: 25, category: 'play' },
+  { id: 'ch_4', xp: 20, category: 'calm' },
+  { id: 'ch_5', xp: 25, category: 'connection' },
+  { id: 'ch_6', xp: 20, category: 'communication' },
+  { id: 'ch_7', xp: 25, category: 'play' },
+  { id: 'ch_8', xp: 20, category: 'calm' },
+  { id: 'ch_9', xp: 25, category: 'connection' },
+  { id: 'ch_10', xp: 20, category: 'communication' },
+  { id: 'ch_11', xp: 25, category: 'play' },
+  { id: 'ch_12', xp: 30, category: 'connection' }
 ]);
 
 export const DAILY_GOALS = Object.freeze([
@@ -146,8 +190,10 @@ export const BOARD_TILES = Object.freeze([
 export const KNOWLEDGE_CARDS = Object.freeze([
   { id: 'k_emk', category: 'communication', xp: 15 },
   { id: 'k_i_statement', category: 'communication', xp: 15 },
+  { id: 'k_active_listening', category: 'communication', xp: 15 },
   { id: 'k_love_languages', category: 'connection', xp: 15 },
   { id: 'k_emotional_bank', category: 'connection', xp: 15 },
+  { id: 'k_shared_vision', category: 'connection', xp: 15 },
   { id: 'k_attachment', category: 'self', xp: 15 },
   { id: 'k_boundaries', category: 'self', xp: 15 },
   { id: 'k_90sec_wave', category: 'calm', xp: 15 },
@@ -156,9 +202,11 @@ export const KNOWLEDGE_CARDS = Object.freeze([
 
 export const KNOWLEDGE_CATEGORIES = Object.freeze(['all', 'communication', 'connection', 'self', 'calm']);
 
+export const CUSTOM_GOAL_XP_OPTIONS = Object.freeze([20, 35, 50]);
+
 export function createInitialGameState() {
   return {
-    version: 1,
+    version: 2,
     xp: {
       partner_a: 0,
       partner_b: 0,
@@ -172,6 +220,9 @@ export function createInitialGameState() {
       partner_a: [],
       partner_b: []
     },
+    customGoals: [],
+    completedChallenges: [],
+    activeChallengeId: COUPLE_CHALLENGES[0].id,
     readKnowledge: [],
     board: {
       posA: 0,
@@ -194,8 +245,22 @@ export function normalizeGameState(raw) {
     const n = Math.floor(Number(v) || 0);
     return ((n % tileCount) + tileCount) % tileCount;
   };
+  const validChallengeIds = new Set(COUPLE_CHALLENGES.map((c) => c.id));
+  const cleanCustomGoals = Array.isArray(raw.customGoals)
+    ? raw.customGoals
+        .filter((g) => g && typeof g === 'object' && typeof g.id === 'string' && typeof g.title === 'string' && g.title.trim())
+        .slice(0, 30)
+        .map((g) => ({
+          id: g.id,
+          title: g.title.trim().slice(0, 120),
+          xp: CUSTOM_GOAL_XP_OPTIONS.includes(Number(g.xp)) ? Number(g.xp) : 20,
+          done: Boolean(g.done),
+          createdBy: g.createdBy === 'partner_b' ? 'partner_b' : 'partner_a'
+        }))
+    : [];
+
   return {
-    version: 1,
+    version: 2,
     xp: {
       partner_a: Math.max(0, Math.floor(Number(raw.xp?.partner_a) || 0)),
       partner_b: Math.max(0, Math.floor(Number(raw.xp?.partner_b) || 0)),
@@ -209,6 +274,13 @@ export function normalizeGameState(raw) {
       partner_a: Array.isArray(raw.completedGoals?.partner_a) ? [...new Set(raw.completedGoals.partner_a)] : [],
       partner_b: Array.isArray(raw.completedGoals?.partner_b) ? [...new Set(raw.completedGoals.partner_b)] : []
     },
+    customGoals: cleanCustomGoals,
+    completedChallenges: Array.isArray(raw.completedChallenges)
+      ? [...new Set(raw.completedChallenges.filter((id) => validChallengeIds.has(id)))]
+      : [],
+    activeChallengeId: validChallengeIds.has(raw.activeChallengeId)
+      ? raw.activeChallengeId
+      : COUPLE_CHALLENGES[0].id,
     readKnowledge: Array.isArray(raw.readKnowledge) ? [...new Set(raw.readKnowledge)] : [],
     board: {
       posA: clampPos(raw.board?.posA),
@@ -274,7 +346,7 @@ export function applyQuizCompletion(gameState, profileId, quizId, selectedIndice
   const alreadyDone = next.completedQuizzes[pid].includes(quizId);
   const awardedXp = alreadyDone ? Math.round(scored.earnedXp * 0.5) : scored.earnedXp;
   next.xp[pid] += awardedXp;
-  if (quizId === 'couple_sync') {
+  if (quizId === 'couple_sync' || quizId === 'daily_rituals') {
     next.xp.coopBonus += 15;
   }
   if (!alreadyDone) {
@@ -359,6 +431,70 @@ export function completePendingBoardTile(gameState) {
   }
 
   return { state: next, awardedXp, tile, newlyCompletedGoal };
+}
+
+export function drawNextCoupleChallenge(gameState, rng = Math.random) {
+  const next = normalizeGameState(gameState);
+  const pool = COUPLE_CHALLENGES.filter((c) => c.id !== next.activeChallengeId);
+  const uncompleted = pool.filter((c) => !next.completedChallenges.includes(c.id));
+  const candidates = uncompleted.length > 0 ? uncompleted : pool;
+  const r = typeof rng === 'function' ? Math.abs(Number(rng()) || 0) % 1 : Math.random();
+  const picked = candidates[Math.floor(r * candidates.length)] || COUPLE_CHALLENGES[0];
+  next.activeChallengeId = picked.id;
+  return { state: next, challenge: picked };
+}
+
+export function completeActiveCoupleChallenge(gameState, profileId) {
+  const next = normalizeGameState(gameState);
+  const pid = profileId === 'partner_b' ? 'partner_b' : 'partner_a';
+  const ch = COUPLE_CHALLENGES.find((c) => c.id === next.activeChallengeId) || COUPLE_CHALLENGES[0];
+  const firstTime = !next.completedChallenges.includes(ch.id);
+  const awardedXp = firstTime ? ch.xp : Math.round(ch.xp * 0.5);
+  if (firstTime) {
+    next.completedChallenges.push(ch.id);
+  }
+  next.xp[pid] += awardedXp;
+  next.xp.coopBonus += 10;
+  return { state: next, challenge: ch, awardedXp, firstTime };
+}
+
+export function addCustomGoal(gameState, profileId, title, xp = 20) {
+  const next = normalizeGameState(gameState);
+  const cleanTitle = String(title || '').trim().slice(0, 120);
+  if (!cleanTitle) {
+    return { state: next, ok: false, error: 'EMPTY_TITLE', goal: null };
+  }
+  const safeXp = CUSTOM_GOAL_XP_OPTIONS.includes(Number(xp)) ? Number(xp) : 20;
+  const pid = profileId === 'partner_b' ? 'partner_b' : 'partner_a';
+  const goal = {
+    id: `cg_${Date.now().toString(36)}_${Math.floor(Math.random() * 10000).toString(36)}`,
+    title: cleanTitle,
+    xp: safeXp,
+    done: false,
+    createdBy: pid
+  };
+  next.customGoals = [goal, ...next.customGoals].slice(0, 30);
+  return { state: next, ok: true, goal };
+}
+
+export function completeCustomGoal(gameState, profileId, customGoalId) {
+  const next = normalizeGameState(gameState);
+  const pid = profileId === 'partner_b' ? 'partner_b' : 'partner_a';
+  const target = next.customGoals.find((g) => g.id === customGoalId);
+  if (!target || target.done) {
+    return { state: next, completed: false, awardedXp: 0 };
+  }
+  target.done = true;
+  next.xp[pid] += target.xp;
+  next.xp.coopBonus += 10;
+  return { state: next, completed: true, awardedXp: target.xp };
+}
+
+export function deleteCustomGoal(gameState, customGoalId) {
+  const next = normalizeGameState(gameState);
+  const before = next.customGoals.length;
+  next.customGoals = next.customGoals.filter((g) => g.id !== customGoalId);
+  return { state: next, deleted: next.customGoals.length < before };
 }
 
 export function completeGoal(gameState, profileId, goalId) {

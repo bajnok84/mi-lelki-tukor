@@ -106,3 +106,23 @@ export function renderCoupleBoardSvg({
   </g>
 </svg>`;
 }
+
+const DICE_PIPS = Object.freeze({
+  1: [[22, 22]],
+  2: [[13, 13], [31, 31]],
+  3: [[13, 13], [22, 22], [31, 31]],
+  4: [[13, 13], [31, 13], [13, 31], [31, 31]],
+  5: [[13, 13], [31, 13], [22, 22], [13, 31], [31, 31]],
+  6: [[13, 12], [31, 12], [13, 22], [31, 22], [13, 32], [31, 32]]
+});
+
+export function renderDiceSvg(value = 6) {
+  const face = Math.min(6, Math.max(1, Math.floor(Number(value) || 6)));
+  const pips = (DICE_PIPS[face] || DICE_PIPS[6])
+    .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.4" fill="var(--accent-warm)" />`)
+    .join('');
+  return `<svg class="dice-svg" viewBox="0 0 44 44" width="44" height="44" role="img" aria-label="${face}">
+  <rect x="2" y="2" width="40" height="40" rx="10" fill="var(--bg-surface)" stroke="var(--accent-warm)" stroke-width="1.8" />
+  ${pips}
+</svg>`;
+}

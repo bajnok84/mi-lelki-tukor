@@ -1,33 +1,57 @@
 /**
- * Játékos Önfejlesztés, Kvízek, Közös Út Társasjáték, Célok és Tudástár UI modul
- * MI - a lelki tükör v3.2 (0-PII, 0 tiltott AI-klisé, build-mentes ES modul).
+ * Játékos Önfejlesztés, 6 Kvíz, 12 Kártyás Páros Kihíváspakli, Közös Út SVG Társasjáték,
+ * Saját + Beépített Célok, 10 Kártyás Tudástár és 4-Sablonos Vizuális Skin Választó
+ * MI - a lelki tükör v3.3 Prémium Kiadás (0-PII, 0 tiltott AI-klisé, build-mentes ES modul).
  */
 
 import {
   SKIN_TEMPLATES,
   QUIZ_PACKS,
+  COUPLE_CHALLENGES,
   DAILY_GOALS,
   BOARD_TILES,
   KNOWLEDGE_CARDS,
   KNOWLEDGE_CATEGORIES,
+  CUSTOM_GOAL_XP_OPTIONS,
   getLevelProgress,
   getSharedCoupleXp,
   getQuizById,
   applyQuizCompletion,
   applyBoardRoll,
   completePendingBoardTile,
+  drawNextCoupleChallenge,
+  completeActiveCoupleChallenge,
+  addCustomGoal,
+  completeCustomGoal,
+  deleteCustomGoal,
   completeGoal,
   markKnowledgeCardRead
 } from '../packs/gameEngine.js';
 import { getDictionary, t } from '../i18n/index.js';
-import { renderCoupleBoardSvg } from './gameBoardSvg.js';
+import { renderCoupleBoardSvg, renderDiceSvg } from './gameBoardSvg.js';
+
+function createTemplatePreviewWireframe(templateId) {
+  const wrap = document.createElement('span');
+  wrap.className = `tpl-mini tpl-mini-${templateId}`;
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.innerHTML = `
+    <span class="tpl-mini-bar"></span>
+    <span class="tpl-mini-grid">
+      <span class="tpl-mini-box tpl-mini-hero"></span>
+      <span class="tpl-mini-box"></span>
+      <span class="tpl-mini-box"></span>
+    </span>
+  `;
+  return wrap;
+}
 
 export function createPlayViewController({
   getSettings,
   getGameState,
   setGameState,
   onSelectTemplate,
-  onSwitchProfile
+  onSwitchProfile,
+  onSelectProfile
 }) {
   let activeSubTab = 'quizzes';
   let activeQuizId = null;
@@ -36,6 +60,9 @@ export function createPlayViewController({
   let lastQuizSummary = null;
   let activeKnowledgeCategory = 'all';
   let boardBannerMsg = '';
+  let challengeFeedbackMsg = '';
+  let selectedCustomXp = 20;
+  let customGoalDraft = '';
 
   function getLang() {
     return getSettings()?.lang === 'en' ? 'en' : 'hu';
@@ -66,9 +93,7 @@ export function createPlayViewController({
       btn.setAttribute('data-template-choice', tpl.id);
       btn.setAttribute('aria-pressed', tpl.id === current ? 'true' : 'false');
 
-      const preview = document.createElement('span');
-      preview.className = `template-swatch template-swatch-${tpl.id}`;
-      preview.setAttribute('aria-hidden', 'true');
+      const preview = createTemplatePreviewWireframe(tpl.id);
 
       const title = document.createElement('strong');
       title.className = 'template-card-title';
@@ -289,7 +314,7 @@ export function createPlayViewController({
     QUIZ_PACKS.forEach((quiz) => {
       const done = game.completedQuizzes[pid].includes(quiz.id);
       const card = document.createElement('article');
-      card.className = 'play-card';
+      card.className = `play-card ${done ? 'is-completed' : ''}`;
 
       const head = document.createElement('div');
       head.className = 'room-entry-head';
@@ -342,18 +367,30 @@ export function createPlayViewController({
     sub.className = 'section-lead';
     sub.textContent = dict.play.boardUi.subtitle;
 
-    const statsRow = document.createElement('div');
-    statsRow.className = 'board-stats-row';
-    const statPlayer = document.createElement('button');
-    statPlayer.type = 'button';
-    statPlayer.className = 'chip-btn is-active';
-    statPlayer.textContent = `${dict.play.boardUi.switchPlayerHint}: ${getPartnerName(activePid)}`;
-    statPlayer.addEventListener('click', () => {
-      if (typeof onSwitchProfile === 'function') {
-        onSwitchProfile();
-      }
+    const playerSwitch = document.createElement('div');
+    playerSwitch.className = 'player-segment-row';
+    playerSwitch.setAttribute('role', 'group');
+    playerSwitch.setAttribute('aria-label', dict.play.boardUi.switchPlayerHint);
+
+    ['partner_a', 'partner_b'].forEach((pid) => {
+      const pBtn = document.createElement('button');
+      pBtn.type = 'button';
+      pBtn.className = `chip-btn ${activePid === pid ? 'is-active' : ''}`;
+      pBtn.setAttribute('data-board-player', pid);
+      pBtn.textContent = getPartnerName(pid);
+      pBtn.addEventListener('click', () => {
+        if (pid === activePid) return;
+        if (typeof onSelectProfile === 'function') {
+          onSelectProfile(pid);
+        } else if (typeof onSwitchProfile === 'function') {
+          onSwitchProfile();
+        }
+      });
+      playerSwitch.appendChild(pBtn);
     });
 
+    const statsRow = document.createElement('div');
+    statsRow.className = 'board-stats-row';
     const statLaps = document.createElement('span');
     statLaps.className = 'board-stat-chip';
     statLaps.textContent = `${dict.play.boardUi.lapLabel}: ${game.board.laps}`;
@@ -362,7 +399,7 @@ export function createPlayViewController({
     statTurns.className = 'board-stat-chip';
     statTurns.textContent = `${dict.play.boardUi.turnsLabel}: ${game.board.turnsCompleted}`;
 
-    statsRow.append(statPlayer, statLaps, statTurns);
+    statsRow.append(playerSwitch, statLaps, statTurns);
 
     const svgHost = document.createElement('div');
     svgHost.className = 'svg-host board-svg-host';
@@ -380,11 +417,15 @@ export function createPlayViewController({
     });
 
     const controls = document.createElement('div');
-    controls.className = 'board-controls';
+    controls.className = 'board-controls-row';
+
+    const diceWrap = document.createElement('div');
+    diceWrap.className = 'board-dice-wrap';
+    diceWrap.innerHTML = renderDiceSvg(game.board.lastRoll || 6);
 
     const rollBtn = document.createElement('button');
     rollBtn.type = 'button';
-    rollBtn.className = 'btn btn-primary';
+    rollBtn.className = 'btn btn-primary board-roll-cta';
     rollBtn.id = 'board-roll-btn';
     rollBtn.disabled = game.board.pendingTileIndex !== null;
     rollBtn.textContent = `${dict.play.boardUi.rollBtn} (${getPartnerName(activePid)})`;
@@ -394,7 +435,7 @@ export function createPlayViewController({
       boardBannerMsg = outcome.lapCompleted ? dict.play.boardUi.lapBonusMsg : '';
       render();
     });
-    controls.appendChild(rollBtn);
+    controls.append(diceWrap, rollBtn);
 
     card.append(title, sub, statsRow, svgHost, controls);
 
@@ -440,6 +481,75 @@ export function createPlayViewController({
 
     card.appendChild(taskCard);
     hostEl.appendChild(card);
+
+    // Mai Páros Kihívás-kártya pakli (12 kártya)
+    const activeChallenge = COUPLE_CHALLENGES.find((c) => c.id === game.activeChallengeId) || COUPLE_CHALLENGES[0];
+    const chCopy = dict.play.challenges.cards[activeChallenge.id] || { title: '', body: '' };
+    const chDone = game.completedChallenges.includes(activeChallenge.id);
+
+    const chCard = document.createElement('article');
+    chCard.className = 'surface-block challenge-deck-card';
+
+    const chHead = document.createElement('div');
+    chHead.className = 'room-entry-head';
+    const chTitle = document.createElement('h3');
+    chTitle.textContent = dict.play.challenges.heading;
+    const chCount = document.createElement('span');
+    chCount.className = 'play-badge is-done';
+    chCount.textContent = `${game.completedChallenges.length} / ${COUPLE_CHALLENGES.length}`;
+    chHead.append(chTitle, chCount);
+
+    const chSub = document.createElement('p');
+    chSub.className = 'section-lead';
+    chSub.textContent = dict.play.challenges.subtitle;
+
+    const chInner = document.createElement('div');
+    chInner.className = 'challenge-active-box';
+    const chBadge = document.createElement('span');
+    chBadge.className = `play-badge ${chDone ? 'is-done' : ''}`;
+    chBadge.textContent = chDone ? dict.play.goalsUi.doneBadge : `+${activeChallenge.xp} XP`;
+    const chCardTitle = document.createElement('h4');
+    chCardTitle.textContent = chCopy.title;
+    const chCardBody = document.createElement('p');
+    chCardBody.textContent = chCopy.body;
+    chInner.append(chBadge, chCardTitle, chCardBody);
+
+    const chActions = document.createElement('div');
+    chActions.className = 'challenge-actions-row';
+
+    const completeChBtn = document.createElement('button');
+    completeChBtn.type = 'button';
+    completeChBtn.className = 'btn btn-primary';
+    completeChBtn.id = 'challenge-complete-btn';
+    completeChBtn.textContent = `${dict.play.challenges.completeBtn} (+${activeChallenge.xp} XP)`;
+    completeChBtn.addEventListener('click', () => {
+      const res = completeActiveCoupleChallenge(getGameState(), activePid);
+      setGameState(res.state);
+      challengeFeedbackMsg = `+${res.awardedXp} XP (+10 XP)`;
+      render();
+    });
+
+    const drawChBtn = document.createElement('button');
+    drawChBtn.type = 'button';
+    drawChBtn.className = 'btn btn-secondary';
+    drawChBtn.id = 'challenge-draw-btn';
+    drawChBtn.textContent = dict.play.challenges.drawBtn;
+    drawChBtn.addEventListener('click', () => {
+      const res = drawNextCoupleChallenge(getGameState());
+      setGameState(res.state);
+      challengeFeedbackMsg = '';
+      render();
+    });
+
+    chActions.append(completeChBtn, drawChBtn);
+    chCard.append(chHead, chSub, chInner, chActions);
+    if (challengeFeedbackMsg) {
+      const fb = document.createElement('p');
+      fb.className = 'status-feedback board-lap-banner';
+      fb.textContent = challengeFeedbackMsg;
+      chCard.appendChild(fb);
+    }
+    hostEl.appendChild(chCard);
   }
 
   function renderGoalsPane(hostEl) {
@@ -452,6 +562,127 @@ export function createPlayViewController({
 
     hostEl.innerHTML = '';
 
+    // 1. Saját, kézzel hozzáadható közös és egyéni célok
+    const customBox = document.createElement('article');
+    customBox.className = 'surface-block custom-goals-card';
+
+    const cgTitle = document.createElement('h3');
+    cgTitle.textContent = dict.play.customGoalsUi.heading;
+    const cgSub = document.createElement('p');
+    cgSub.className = 'section-lead';
+    cgSub.textContent = dict.play.customGoalsUi.subtitle;
+
+    const form = document.createElement('form');
+    form.className = 'custom-goal-form';
+    form.id = 'custom-goal-form';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'custom-goal-input';
+    input.maxLength = 120;
+    input.value = customGoalDraft;
+    input.placeholder = dict.play.customGoalsUi.placeholder;
+    input.setAttribute('aria-label', dict.play.customGoalsUi.heading);
+    input.addEventListener('input', () => {
+      customGoalDraft = input.value;
+    });
+
+    const formFooter = document.createElement('div');
+    formFooter.className = 'custom-goal-controls';
+
+    const xpGroup = document.createElement('div');
+    xpGroup.className = 'custom-xp-chips';
+    xpGroup.setAttribute('role', 'group');
+    xpGroup.setAttribute('aria-label', dict.play.customGoalsUi.xpLabel);
+
+    CUSTOM_GOAL_XP_OPTIONS.forEach((xpVal) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `chip-btn ${selectedCustomXp === xpVal ? 'is-active' : ''}`;
+      chip.textContent = `+${xpVal} XP`;
+      chip.addEventListener('click', () => {
+        selectedCustomXp = xpVal;
+        render();
+      });
+      xpGroup.appendChild(chip);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'submit';
+    addBtn.className = 'btn btn-primary';
+    addBtn.id = 'custom-goal-add-btn';
+    addBtn.textContent = dict.play.customGoalsUi.addBtn;
+
+    formFooter.append(xpGroup, addBtn);
+    form.append(input, formFooter);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = addCustomGoal(getGameState(), pid, input.value, selectedCustomXp);
+      if (res.ok) {
+        customGoalDraft = '';
+        setGameState(res.state);
+        render();
+      }
+    });
+
+    customBox.append(cgTitle, cgSub, form);
+
+    const customList = document.createElement('div');
+    customList.className = 'custom-goals-list';
+    if (game.customGoals.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'status-feedback';
+      empty.textContent = dict.play.customGoalsUi.emptyText;
+      customList.appendChild(empty);
+    } else {
+      game.customGoals.forEach((cg) => {
+        const row = document.createElement('div');
+        row.className = `custom-goal-row ${cg.done ? 'is-completed' : ''}`;
+
+        const info = document.createElement('div');
+        info.className = 'custom-goal-info';
+        const nameEl = document.createElement('strong');
+        nameEl.textContent = cg.title;
+        const badge = document.createElement('span');
+        badge.className = `play-badge ${cg.done ? 'is-done' : ''}`;
+        badge.textContent = cg.done ? dict.play.customGoalsUi.doneBadge : `+${cg.xp} XP`;
+        info.append(nameEl, badge);
+
+        const acts = document.createElement('div');
+        acts.className = 'custom-goal-actions';
+        if (!cg.done) {
+          const okBtn = document.createElement('button');
+          okBtn.type = 'button';
+          okBtn.className = 'btn btn-secondary btn-compact';
+          okBtn.setAttribute('data-complete-custom-goal', cg.id);
+          okBtn.textContent = dict.play.goalsUi.markDoneBtn;
+          okBtn.addEventListener('click', () => {
+            const r = completeCustomGoal(getGameState(), pid, cg.id);
+            setGameState(r.state);
+            render();
+          });
+          acts.appendChild(okBtn);
+        }
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-ghost btn-compact';
+        delBtn.setAttribute('data-delete-custom-goal', cg.id);
+        delBtn.textContent = dict.play.customGoalsUi.deleteBtn;
+        delBtn.addEventListener('click', () => {
+          const r = deleteCustomGoal(getGameState(), cg.id);
+          setGameState(r.state);
+          render();
+        });
+        acts.appendChild(delBtn);
+
+        row.append(info, acts);
+        customList.appendChild(row);
+      });
+    }
+    customBox.appendChild(customList);
+    hostEl.appendChild(customBox);
+
+    // 2. Beépített célok és küldetések
     const header = document.createElement('article');
     header.className = 'surface-block';
     const h3 = document.createElement('h3');
@@ -515,7 +746,7 @@ export function createPlayViewController({
     const headBlock = document.createElement('article');
     headBlock.className = 'surface-block';
     const h3 = document.createElement('h3');
-    h3.textContent = dict.play.knowledgeUi.title;
+    h3.textContent = `${dict.play.knowledgeUi.title} (${readSet.size} / ${KNOWLEDGE_CARDS.length})`;
     const p = document.createElement('p');
     p.className = 'section-lead';
     p.textContent = dict.play.knowledgeUi.subtitle;

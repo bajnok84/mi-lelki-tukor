@@ -43,22 +43,36 @@
 
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand-block">
-        <h1 class="brand-title" id="brand-title">MI - a lelki tükör</h1>
-        <p class="ai-status-line" id="ai-status-pill" aria-live="polite">Helyi tükör-motor aktív (offline is működik)</p>
+      <div class="brand-row">
+        <span class="brand-monogram" aria-hidden="true">MI</span>
+        <div class="brand-block">
+          <h1 class="brand-title" id="brand-title">MI - a lelki tükör</h1>
+          <p class="ai-status-line">
+            <span class="ai-status-dot" aria-hidden="true"></span>
+            <span id="ai-status-pill" aria-live="polite">Helyi tükör-motor aktív (offline is működik)</span>
+          </p>
+        </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="chip-btn" id="profile-switch-btn" aria-label="Aktív partner profil váltása">Partner A</button>
+        <button type="button" class="chip-btn chip-profile" id="profile-switch-btn" aria-label="Aktív partner profil váltása">Partner A</button>
         <button type="button" class="chip-btn" id="vault-lock-btn" aria-label="Trezor állapota">Trezor</button>
+        <button type="button" class="icon-btn" id="skin-cycle-btn" aria-label="Modern skin sablon váltása">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2"></rect>
+            <rect x="13" y="3" width="8" height="5" rx="2"></rect>
+            <rect x="13" y="10" width="8" height="11" rx="2"></rect>
+            <rect x="3" y="13" width="8" height="8" rx="2"></rect>
+          </svg>
+        </button>
         <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Világos vagy sötét téma váltása">
           <span class="theme-icon theme-icon-sun" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
             </svg>
           </span>
           <span class="theme-icon theme-icon-moon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
             </svg>
           </span>
@@ -70,6 +84,7 @@
   <main id="app-main" class="app-main">
     <section id="view-rooms" class="view-section" data-view="rooms">
       <div id="rooms-overview">
+        <article id="home-hero-card" class="home-hero-card"></article>
         <div class="section-head">
           <h2 id="rooms-heading">Önismereti szobák</h2>
           <p id="rooms-lead" class="section-lead">Válassz egy nyugodt teret a mai beszélgetéshez vagy csendes végiggondoláshoz.</p>
@@ -301,11 +316,39 @@
   </footer>
 
   <nav class="bottom-nav" aria-label="Fő navigáció">
-    <button type="button" class="nav-item is-active" data-nav="rooms" id="nav-rooms">Szobák</button>
-    <button type="button" class="nav-item" data-nav="play" id="nav-play">Játék</button>
-    <button type="button" class="nav-item" data-nav="bridge" id="nav-bridge">Híd</button>
-    <button type="button" class="nav-item" data-nav="radar" id="nav-radar">Radar</button>
-    <button type="button" class="nav-item" data-nav="settings" id="nav-settings">Beáll.</button>
+    <button type="button" class="nav-item is-active" data-nav="rooms" id="nav-rooms">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3L4 9v11a1 1 0 0 0 1 1h5v-6h4v6h5a1 1 0 0 0 1-1V9z"></path>
+      </svg>
+      <span class="nav-label" id="nav-rooms-label">Szobák</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="play" id="nav-play">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+      <span class="nav-label" id="nav-play-label">Játék</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="bridge" id="nav-bridge">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 17c0-4.5 3.6-8 8-8s8 3.5 8 8"></path>
+        <path d="M2 17h20M7 13v4M12 9v8M17 13v4"></path>
+      </svg>
+      <span class="nav-label" id="nav-bridge-label">Híd</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="radar" id="nav-radar">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 17l6-6 4 4 8-8"></path>
+        <path d="M16 7h5v5"></path>
+      </svg>
+      <span class="nav-label" id="nav-radar-label">Radar</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="settings" id="nav-settings">
+      <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span class="nav-label" id="nav-settings-label">Beáll.</span>
+    </button>
   </nav>
 
   <dialog id="vault-pin-dialog" closedby="any" aria-labelledby="vault-dialog-title">

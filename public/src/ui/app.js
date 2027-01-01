@@ -11,9 +11,12 @@ import { createEntitlementManager } from '../core/entitlement.js';
 import { createBackendAdapter } from '../adapters/backendAdapter.js';
 import { CORE_PACKS, createRoomsRegistry } from '../packs/roomsRegistry.js';
 import {
+  VALID_TEMPLATE_IDS,
   normalizeTemplateId,
   createInitialGameState,
   normalizeGameState,
+  getLevelProgress,
+  getSharedCoupleXp,
   completeGoal
 } from '../packs/gameEngine.js';
 import { getDictionary, t } from '../i18n/index.js';
@@ -131,6 +134,9 @@ function saveSettings() {
 function saveGameState(nextGameState) {
   state.gameState = normalizeGameState(nextGameState);
   safeStorageSet(STORAGE_KEYS.gameState, JSON.stringify(state.gameState));
+  if (typeof renderHomeHero === 'function') {
+    renderHomeHero();
+  }
 }
 
 function applyTemplate(templateId) {
@@ -299,21 +305,26 @@ const vaultManager = createVaultSessionManager({
   getTimeoutMode: () => state.settings.lockMode || 'immediate'
 });
 
+function selectActiveProfile(profileId) {
+  const nextPid = profileId === 'partner_b' ? 'partner_b' : 'partner_a';
+  if (state.settings.activeProfile === nextPid) return;
+  state.settings.activeProfile = nextPid;
+  state.unlockedPin = null;
+  state.sessions = [];
+  vaultManager.lockNow();
+  saveSettings();
+  renderTexts();
+  if (state.activeView === 'bridge') renderBridgeView();
+  if (state.activeView === 'radar') renderRadarView();
+}
+
 const playController = createPlayViewController({
   getSettings: () => state.settings,
   getGameState: () => state.gameState,
   setGameState: (next) => saveGameState(next),
   onSelectTemplate: (templateId) => applyTemplate(templateId),
-  onSwitchProfile: () => {
-    state.settings.activeProfile = state.settings.activeProfile === 'partner_a' ? 'partner_b' : 'partner_a';
-    state.unlockedPin = null;
-    state.sessions = [];
-    vaultManager.lockNow();
-    saveSettings();
-    renderTexts();
-    if (state.activeView === 'bridge') renderBridgeView();
-    if (state.activeView === 'radar') renderRadarView();
-  }
+  onSelectProfile: (pid) => selectActiveProfile(pid),
+  onSwitchProfile: () => selectActiveProfile(state.settings.activeProfile === 'partner_a' ? 'partner_b' : 'partner_a')
 });
 
 function getVaultStorageKey() {
@@ -372,6 +383,7 @@ function switchView(viewName) {
   if (globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
     globalThis.navigator?.vibrate?.(12);
   }
+  if (viewName === 'rooms') renderHomeHero();
   if (viewName === 'play') playController.render();
   if (viewName === 'radar') renderRadarView();
   if (viewName === 'bridge') renderBridgeView();
@@ -380,6 +392,84 @@ function switchView(viewName) {
     playController.render();
   }
 }
+
+function renderHomeHero() {
+  const host = document.getElementById('home-hero-card');
+  if (!host) return;
+  const dict = getDict();
+  const lang = state.settings.lang;
+  const sharedXp = getSharedCoupleXp(state.gameState);
+  const lvl = getLevelProgress(sharedXp);
+  const activeName = getActiveProfileLabel();
+
+  host.innerHTML = '';
+
+  const top = document.createElement('div');
+  top.className = 'home-hero-top';
+
+  const left = document.createElement('div');
+  const greeting = document.createElement('h2');
+  greeting.className = 'home-hero-greeting';
+  greeting.textContent = `${dict.homeHero.greetingPrefix}, ${activeName}`;
+  const sub = document.createElement('p');
+  sub.className = 'home-hero-sub';
+  sub.textContent = dict.homeHero.subtitle;
+  left.append(greeting, sub);
+
+  const xpPill = document.createElement('span');
+  xpPill.className = 'xp-pill-badge';
+  xpPill.textContent = `${sharedXp} XP`;
+  top.append(left, xpPill);
+
+  const progBox = document.createElement('div');
+  progBox.className = 'home-hero-progress';
+  const meta = document.createElement('div');
+  meta.className = 'home-hero-progress-meta';
+  const lvlSpan = document.createElement('span');
+  lvlSpan.textContent = t(lang, lvl.titleKey);
+  const pctSpan = document.createElement('span');
+  pctSpan.textContent = `${lvl.percent}%`;
+  meta.append(lvlSpan, pctSpan);
+
+  const track = document.createElement('div');
+  track.className = 'xp-progress-track';
+  const fill = document.createElement('div');
+  fill.className = 'xp-progress-fill';
+  fill.style.width = `${lvl.percent}%`;
+  track.appendChild(fill);
+  progBox.append(meta, track);
+
+  const actions = document.createElement('div');
+  actions.className = 'home-hero-actions';
+
+  const flashBtn = document.createElement('button');
+  flashBtn.type = 'button';
+  flashBtn.className = 'btn btn-primary';
+  flashBtn.id = 'hero-quick-flash-btn';
+  flashBtn.textContent = dict.homeHero.quickFlashBtn;
+  flashBtn.addEventListener('click', () => {
+    const flashPack = registry.getPack('flash_mirror');
+    if (flashPack) startRoomSession(flashPack);
+  });
+
+  const playBtn = document.createElement('button');
+  playBtn.type = 'button';
+  playBtn.className = 'btn btn-secondary';
+  playBtn.id = 'hero-quick-play-btn';
+  playBtn.textContent = dict.homeHero.quickPlayBtn;
+  playBtn.addEventListener('click', () => switchView('play'));
+
+  actions.append(flashBtn, playBtn);
+  host.append(top, progBox, actions);
+}
+
+const ROOM_ICONS = Object.freeze({
+  deep_mirror: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg>',
+  flash_mirror: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+  couple_bridge: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c0-4.5 3.6-8 8-8s8 3.5 8 8"></path><path d="M2 17h20M12 9v8"></path></svg>',
+  resource_mirror: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4.5-3.5 7-7 7-11a7 7 0 0 0-14 0c0 4 2.5 7.5 7 11z"></path><path d="M12 8v6M9 11h6"></path></svg>',
+  post_conflict_restart: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>'
+});
 
 function renderTexts() {
   const dict = getDict();
@@ -395,11 +485,11 @@ function renderTexts() {
   setText('brand-title', dict.appName);
   setText('file-protocol-text', dict.warnings.fileProtocol);
   setText('rooms-heading', dict.rooms.sectionTitle);
-  setText('nav-rooms', dict.nav.rooms);
-  setText('nav-play', dict.nav.play);
-  setText('nav-bridge', dict.nav.bridge);
-  setText('nav-radar', dict.nav.radar);
-  setText('nav-settings', dict.nav.settings);
+  setText('nav-rooms-label', dict.nav.rooms);
+  setText('nav-play-label', dict.nav.play);
+  setText('nav-bridge-label', dict.nav.bridge);
+  setText('nav-radar-label', dict.nav.radar);
+  setText('nav-settings-label', dict.nav.settings);
   setText('bridge-heading', dict.bridge.title);
   setText('bridge-lead', dict.bridge.subtitle);
   setText('bridge-refresh-btn', dict.bridge.refreshList);
@@ -417,6 +507,7 @@ function renderTexts() {
   setText('profile-switch-btn', getActiveProfileLabel());
 
   updateVaultUi();
+  renderHomeHero();
   renderRoomsList();
   playController.render();
 }
@@ -440,12 +531,29 @@ function renderRoomsList() {
 
     const head = document.createElement('div');
     head.className = 'room-entry-head';
+
+    const titleGroup = document.createElement('div');
+    titleGroup.className = 'room-title-group';
+
+    const emblem = document.createElement('span');
+    emblem.className = `room-emblem ${pack.id === 'resource_mirror' || pack.id === 'couple_bridge' ? 'is-calm' : ''}`;
+    emblem.innerHTML = ROOM_ICONS[pack.id] || ROOM_ICONS.deep_mirror;
+
     const title = document.createElement('h3');
     title.textContent = t(lang, pack.titleKey);
+    titleGroup.append(emblem, title);
+
+    const pills = document.createElement('div');
+    pills.className = 'room-meta-pills';
+    const stepPill = document.createElement('span');
+    stepPill.className = 'room-step-pill';
+    stepPill.textContent = `${pack.steps.length} ${dict.homeHero.stepsUnit}`;
     const tier = document.createElement('span');
     tier.className = 'room-tier-note';
     tier.textContent = tierText;
-    head.append(title, tier);
+    pills.append(stepPill, tier);
+
+    head.append(titleGroup, pills);
 
     const desc = document.createElement('p');
     desc.className = 'room-entry-desc';
@@ -836,6 +944,12 @@ function bindEvents() {
   });
 
   document.getElementById('theme-toggle-btn')?.addEventListener('click', toggleColorScheme);
+
+  document.getElementById('skin-cycle-btn')?.addEventListener('click', () => {
+    const idx = VALID_TEMPLATE_IDS.indexOf(state.settings.template);
+    const nextTpl = VALID_TEMPLATE_IDS[(idx + 1) % VALID_TEMPLATE_IDS.length];
+    applyTemplate(nextTpl);
+  });
 
   document.getElementById('profile-switch-btn')?.addEventListener('click', () => {
     state.settings.activeProfile = state.settings.activeProfile === 'partner_a' ? 'partner_b' : 'partner_a';
