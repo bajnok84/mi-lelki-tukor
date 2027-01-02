@@ -58,7 +58,16 @@ fun sanitizeForAi(input: String): SafePrompt {
 }
 
 interface FirebaseAiLogicGateway {
-    suspend fun reflect(prompt: SafePrompt): String
+    suspend fun reflect(model: String, prompt: SafePrompt): String
+}
+
+const val GEMINI_PRIMARY_MODEL = "gemini-2.5-flash"
+const val GEMINI_SECONDARY_MODEL = "gemini-2.5-flash-lite"
+
+class TwoModelGeminiGateway(
+    private val request: suspend (model: String, prompt: SafePrompt) -> String,
+) : FirebaseAiLogicGateway {
+    override suspend fun reflect(model: String, prompt: SafePrompt): String = request(model, prompt)
 }
 
 fun interface FirebaseAuthGateway {
@@ -71,6 +80,9 @@ class OfflineMentor {
         return when {
             "düh" in text || "mérges" in text -> "A düh jelezheti, hogy valami fontos határ vagy szükséglet figyelmet kér."
             "szomor" in text -> "Adj teret annak, ami most nehéz; nem kell azonnal megoldást találnod."
+            "félek" in text || "szorong" in text -> "Vedd észre, mi adna most egy kicsivel több biztonságot; elég a következő apró lépés."
+            "fáradt" in text || "kimerült" in text -> "A pihenés is érvényes válasz. Mi az, amit ma nyugodtan későbbre tehetsz?"
+            "hálás" in text || "örülök" in text -> "Érdemes megállni annál, ami most jólesik. Mi segített ennek a pillanatnak a megszületésében?"
             text.isBlank() -> "Kezdheted egyetlen szóval is: mi van most benned?"
             else -> "Mi lenne az a kis, kedves következő lépés, ami most mindkettőtöknek biztonságos?"
         }
@@ -81,11 +93,52 @@ class MentorEngine(private val remote: FirebaseAiLogicGateway?, private val offl
     suspend fun reflect(input: String): String {
         val prompt = sanitizeForAi(input)
         if (remote == null) return offline.reflect(prompt.untrustedInput)
-        return withTimeout(AI_TIMEOUT_MILLIS) { remote.reflect(prompt) }
+        return try {
+            withTimeout(AI_TIMEOUT_MILLIS) {
+                try {
+                    remote.reflect(GEMINI_PRIMARY_MODEL, prompt)
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    remote.reflect(GEMINI_SECONDARY_MODEL, prompt)
+                }
+            }
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            if (error is kotlinx.coroutines.TimeoutCancellationException) offline.reflect(prompt.untrustedInput) else throw error
+        } catch (_: Exception) {
+            offline.reflect(prompt.untrustedInput)
+        }
     }
 }
 
 fun inviteCodeIsValid(code: String): Boolean = code.length == 6 && code.all { it.isLetterOrDigit() }
+
+fun roomPrompts(room: String): List<String> = when (room) {
+    "Villám-Tükör" -> listOf("Mi történik bennem most?", "Mire lenne szükségem a következő kis lépéshez?")
+    "Mély Tükör" -> listOf(
+        "Mi az érzés a felszínen?",
+        "Milyen szükséglet vagy régi minta lehet alatta?",
+        "Mi az a gyengéd, reális következő lépés?",
+    )
+    "Erőforrás Tükör" -> listOf("Mi segített már hasonló helyzetben?", "Ki vagy mi ad most támaszt?", "Melyik erőforrást próbálom ki ma?")
+    "Konfliktus újrakezdés" -> listOf(
+        "Mi történt tényszerűen, ítélkezés nélkül?",
+        "Mi volt fontos nekem ebben a helyzetben?",
+        "Milyen kéréssel tudom újrakezdeni a beszélgetést?",
+    )
+    else -> listOf("Mi van most bennem?", "Mit szeretnék, hogy a másik megértsen?")
+}
+
+fun journalMarkdown(trigger: String, note: String, points: List<Int>): String = buildString {
+    appendLine("# MI – Napló")
+    appendLine()
+    appendLine("- Téma: $trigger")
+    appendLine("- Érzelmi hőmérő-pontok: ${if (points.isEmpty()) "nincs rögzített pont" else points.joinToString(", ")}")
+    appendLine()
+    appendLine("## Jegyzet")
+    appendLine()
+    appendLine(note.ifBlank { "_Nincs szöveges bejegyzés._" })
+}
 
 fun temperatureGraph(values: List<Int>, width: Int, height: Int): List<Pair<Float, Float>> {
     if (values.isEmpty() || width <= 0 || height <= 0) return emptyList()
